@@ -324,6 +324,7 @@
   // URL/data 属性可锁定天气/时间用于预览。
   function applyPageOverrides() {
     if (!debugEnabled) {
+      syncFpsMeterControls();
       // UI 关闭时仅同步必要值，避免额外 DOM 操作。
       if (dom.weatherSelect && cfg.config.global.weather) {
         dom.weatherSelect.value = cfg.config.global.weather;
@@ -453,6 +454,7 @@
         const kind = getActiveWeather();
         const weatherCfg = cfg.getWeatherConfig(kind);
         weatherCfg.animate = dom.animateToggle.checked;
+        window.WeatherCommon?.invalidate();
         cfg.saveConfig();
       });
     }
@@ -497,6 +499,7 @@
         const label = dom.tiltToggle.nextElementSibling;
         if (label) label.textContent = dom.tiltToggle.checked ? "开启" : "关闭";
         cfg.config.global.tilt = dom.tiltToggle.checked;
+        window.WeatherCommon?.updateTilt();
         cfg.saveConfig();
       });
     }
@@ -543,6 +546,7 @@
         const value = parseFloat(dom.tiltXInput.value);
         dom.tiltXValue.textContent = `${value.toFixed(2)}x`;
         cfg.config.global.tiltX = value;
+        window.WeatherCommon?.updateTilt();
         cfg.saveConfig();
       });
       dom.tiltXValue.textContent = `${parseFloat(dom.tiltXInput.value).toFixed(2)}x`;
@@ -552,6 +556,7 @@
         const value = parseFloat(dom.tiltYInput.value);
         dom.tiltYValue.textContent = `${value.toFixed(2)}x`;
         cfg.config.global.tiltY = value;
+        window.WeatherCommon?.updateTilt();
         cfg.saveConfig();
       });
       dom.tiltYValue.textContent = `${parseFloat(dom.tiltYInput.value).toFixed(2)}x`;
@@ -599,6 +604,7 @@
         const valid = Number.isFinite(value) ? value : 0;
         cfg.config.global.fpsLimit = valid;
         cfg.config.global.fpsOverride = valid > 0;
+        window.WeatherCommon?.invalidate();
         cfg.saveConfig();
       });
     }
@@ -614,6 +620,7 @@
         const label = dom.showFpsToggle.nextElementSibling;
         if (label) label.textContent = dom.showFpsToggle.checked ? "开启" : "关闭";
         cfg.config.global.showFps = dom.showFpsToggle.checked;
+        window.WeatherCommon?.invalidate();
         cfg.saveConfig();
         if (dom.fpsOverlay) {
           dom.fpsOverlay.style.display = dom.showFpsToggle.checked ? "flex" : "none";

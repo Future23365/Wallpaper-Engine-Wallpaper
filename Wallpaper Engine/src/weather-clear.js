@@ -2,8 +2,13 @@
   const common = window.WeatherCommon;
   if (!common) return;
 
-  const { ctx, utils, getState, getGlobalConfig, getFadeAlpha, getWeatherConfig } = common;
-  const { degToRad, rand, normalizeRotationDelta } = utils;
+  const { ctx, utils, getState, getGlobalConfig, getFadeAlpha } = common;
+  const { degToRad, rand, tiltSine } = utils;
+  const direction = degToRad(60);
+  const cosDirection = Math.cos(direction);
+  const sinDirection = Math.sin(direction);
+
+  const alphas = [0.16, 0.08, 0.04];
 
   // 太阳：旋转方形层模拟柔和光晕。
   class SunImplementor {
@@ -29,11 +34,10 @@
       const deltaY = Math.sin(degToRad(rotation3D)) * -0.3 * width;
       const sunPos = getGlobalConfig ? getGlobalConfig().sunPos : "right";
       const baseX = sunPos === "left" ? 0 : (sunPos === "center" ? width * 0.5 : width);
-      const fade = typeof getFadeAlpha === "function" ? getFadeAlpha() : 1;
+      const fade = getFadeAlpha();
       ctx.save();
       ctx.translate(baseX + deltaX, height * 0.12 + deltaY);
 
-      const alphas = [0.16, 0.08, 0.04];
       for (let i = 0; i < 3; i += 1) {
         ctx.save();
         ctx.globalAlpha = alphas[i] * fade;
@@ -67,21 +71,26 @@
         "#F0DC97"
       ];
 
-      const density = getWeatherConfig ? (getWeatherConfig("clear")?.density ?? 1) : 1;
-      const scale = Math.max(0, Math.min(2, parseFloat(String(density))));
-      const meteorCount = Math.max(0, Math.round(10 * scale));
-      const starCount = Math.max(0, Math.round(70 * scale));
-      this.meteors = Array.from({ length: meteorCount }, () => new Meteor(this.canvasSize, sizes, this.colors));
-      this.stars = Array.from({ length: starCount }, (_, i) => new Star(this.canvasSize, sizes, this.colors[i % this.colors.length]));
+      this.meteorPool = new WeatherParticles(10, () => new Meteor(this.canvasSize, sizes, this.colors));
+      this.starPool = new WeatherParticles(70, (_, i) =>
+        new Star(this.canvasSize, sizes, this.colors[i % this.colors.length]));
+      this.meteors = this.meteorPool.active;
+      this.stars = this.starPool.active;
       this.lastRotation3D = 1000;
+    }
+
+    configure(settings) {
+      this.meteorPool.setDensity(settings.density);
+      this.starPool.setDensity(settings.density);
+      this.hasMotion = this.stars.length + this.meteors.length > 0;
     }
 
     update(interval) {
       const { rotation3D } = getState();
-      const deltaRaw = this.lastRotation3D === 1000 ? 0 : rotation3D - this.lastRotation3D;
-      const delta = normalizeRotationDelta(deltaRaw, interval);
-      this.meteors.forEach((m) => m.update(interval, delta));
-      this.stars.forEach((s) => s.shine(interval));
+      const tilt = tiltSine(this.lastRotation3D, rotation3D, interval);
+      const drift = 5 * tilt * sinDirection;
+      for (const m of this.meteors) m.update(interval, tilt, drift);
+      for (const s of this.stars) s.shine(interval);
       this.lastRotation3D = rotation3D;
     }
 
@@ -91,14 +100,16 @@
       ctx.translate(width / 2, height / 2);
       ctx.rotate(degToRad(rotation2D));
       ctx.translate(-width / 2, -height / 2);
-      this.stars.forEach((s) => s.draw());
+      const fade = getFadeAlpha();
+      for (const star of this.stars) star.draw(fade);
       ctx.restore();
 
       ctx.save();
       ctx.translate(width / 2, height / 2);
-      ctx.rotate(degToRad(60));
+      ctx.rotate(direction);
       ctx.translate(-width / 2, -height / 2);
-      this.meteors.forEach((m) => m.draw());
+      ctx.globalAlpha = fade;
+      for (const m of this.meteors) m.draw();
       ctx.restore();
     }
   }
@@ -107,17 +118,18 @@
     constructor(canvasSize, sizes, colors) {
       this.canvasSize = canvasSize;
       this.viewWidth = sizes[0];
-      this.viewHeight = sizes[1];
+      this.offsetX = (this.canvasSize - sizes[0]) * 0.5;
+      this.offsetY = (this.canvasSize - sizes[1]) * 0.5;
       this.color = colors[Math.floor(Math.random() * colors.length)];
       this.scale = Math.random();
       this.fallScale = Math.sqrt(this.scale);
       this.width = this.viewWidth * 0.0088 * this.scale;
       this.speed = this.viewWidth / 200;
-      this.maxHeight = 1.1 * this.viewWidth / Math.cos(degToRad(60));
+      this.maxHeight = 1.1 * this.viewWidth / cosDirection;
       this.minHeight = this.maxHeight * 0.7;
       this.progress = 0;
       this.delay = 0;
-      this.rect = { x: 0, y: 0, w: 0, h: 0 };
+      this.rect = { x: 0, y: 0, w: this.width, h: 0 };
       this.init(true);
     }
 
@@ -130,35 +142,30 @@
       } else {
         this.y = this.canvasSize * 2;
       }
-      this.height = rand(this.minHeight, this.maxHeight);
-      this.buildRect();
+      this.rect.h = rand(this.minHeight, this.maxHeight);
+      this.updatePosition();
     }
 
-    buildRect() {
-      const x = this.x - (this.canvasSize - this.viewWidth) * 0.5;
-      const y = this.y - (this.canvasSize - this.viewHeight) * 0.5;
-      this.rect.x = x;
-      this.rect.y = y;
-      this.rect.w = this.width;
-      this.rect.h = this.height;
+    updatePosition() {
+      this.rect.x = this.x - this.offsetX;
+      this.rect.y = this.y - this.offsetY;
     }
 
-    update(interval, deltaRotation3D) {
+    update(interval, tilt, drift) {
       if (this.y > this.canvasSize) {
         this.progress += interval;
         if (this.progress > this.delay) this.init(false);
         return;
       }
-      this.x -= this.speed * interval * 5 * Math.sin(degToRad(deltaRotation3D)) * Math.cos(degToRad(60));
-      this.y += this.speed * interval * (this.fallScale - 5 * Math.sin(degToRad(deltaRotation3D)) * Math.sin(degToRad(60)));
-      this.buildRect();
+      this.x -= this.speed * interval * 5 * tilt * cosDirection;
+      this.y += this.speed * interval * (this.fallScale - drift);
+      this.updatePosition();
     }
 
     draw() {
+      if (this.y > this.canvasSize) return;
       ctx.strokeStyle = this.color;
       ctx.lineWidth = this.rect.w;
-      const fade = typeof getFadeAlpha === "function" ? getFadeAlpha() : 1;
-      ctx.globalAlpha = fade;
       ctx.beginPath();
       ctx.moveTo(this.rect.x + this.rect.w / 2, this.rect.y);
       ctx.lineTo(this.rect.x + this.rect.w / 2, this.rect.y + this.rect.h);
@@ -187,9 +194,8 @@
       this.alpha = this.alpha * 0.66 + 0.33;
     }
 
-    draw() {
+    draw(fade) {
       ctx.fillStyle = this.color;
-      const fade = typeof getFadeAlpha === "function" ? getFadeAlpha() : 1;
       ctx.globalAlpha = this.alpha * fade;
       ctx.beginPath();
       ctx.arc(this.centerX, this.centerY, this.radius, 0, Math.PI * 2);

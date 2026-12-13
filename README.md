@@ -2,7 +2,7 @@
 
 基于 Canvas 2D 的几何风格动态天气 Web 壁纸，可离线运行，并适配 Wallpaper Engine。
 
-[Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3642026954)
+[v1.1.0](VERSION) · 2026-12-13 · [更新日志](CHANGELOG.md) · [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3642026954)
 
 ![动态天气效果预览](Wallpaper%20Engine/preview.gif)
 
@@ -66,7 +66,7 @@ http://localhost:8080/Wallpaper%20Engine/?mode=rain&time=night&debug=1
 | `timeofday` | 昼夜模式 | `day` / `night` |
 | `particledensity` | 当前天气粒子密度 | `0 ~ 2` |
 | `speed` | 当前天气动画速度 | `0.25 ~ 5` |
-| `fpslimit` | 帧率上限 | `0` 跟随 Wallpaper Engine 全局 FPS，也可固定为 `30` / `60` 等 |
+| `fpslimit` | 帧率上限 | `0` 跟随 Wallpaper Engine 全局 FPS，手动档优先使用所选帧率 |
 | `dprlevel` | 渲染像素密度 | `auto` 最高质量；固定档位可降显存和填充压力 |
 | `transitionms` | 场景切换过渡时间 | `0 ~ 4000` 毫秒 |
 | `showfps` | 显示 FPS 叠层 | `true` / `false` |
@@ -126,7 +126,7 @@ Wallpaper Engine 还会通过 `applyGeneralProperties` 下发全局 FPS：
 
 | WE 字段 | Config 字段 | 说明 |
 | --- | --- | --- |
-| `fps` | `fpsLimit` | Wallpaper Engine 全局帧率上限；当 `fpslimit=0` 时自动采用该值 |
+| `fps` | `fpsLimit` | 仅自动档（`fpslimit=0`）使用全局帧率，手动档保留所选帧率 |
 
 ## 全局设置与天气设置
 
@@ -200,7 +200,7 @@ window.WeatherBG.setQuality("1");
 | `setDprLevel(level)` | 设置 DPR 档位 |
 | `setQuality(level)` | 设置 DPR 档位，等同于 `setDprLevel(level)` |
 | `getState()` | 读取当前配置与画布状态 |
-| `destroy()` | 停止动画并解绑事件 |
+| `destroy()` | 停止渲染和计时器、解绑事件、释放画布，重新加载页面可再次启动 |
 
 ## 调试与性能说明
 
@@ -211,11 +211,35 @@ window.WeatherBG.setQuality("1");
 - `resetstorage` 为一次性触发：清空本地配置后恢复默认值，等待 Wallpaper Engine 下发新配置再覆盖。
 - 自动昼夜不读取系统位置，请手动配置 `sunrisetime` / `sunsettime`。
 
+### 渲染与休眠
+
+- 关闭动画后，当前过渡和倾斜平滑结束时停止请求帧。调整设置、移动鼠标（开启倾斜时）、自动切换天气或昼夜都能唤醒画面。此时 FPS 显示为 0 属于正常行为。
+- 页面隐藏时暂停绘制，恢复时使用最新配置。仅失去焦点不会暂停。拖动窗口时画布随窗口铺满，尺寸稳定 80 毫秒后重新分配缓冲区。
+- `WeatherBG.getState().effectiveFps` 是当前生效的帧率上限，0 表示跟随浏览器刷新。`fpsLimit` 保留选定值。例如全局设为 30 时，壁纸手动选 90 会以 90 FPS 为目标，切回自动后立即跟随最新全局值。实际帧率还受宿主调度、显示器刷新率和渲染性能影响。
+- 调整密度时分层复用粒子，容量受密度上限约束。连续修改配置时每 150 毫秒合并一次存储写入，隐藏页面或销毁前刷新待保存的数据。
+
+### 开发回归测试
+
+在可加载 Playwright 和 Chromium 的 Node.js 环境下，从仓库根目录运行 `node tests/render.cjs`。使用本机 Chrome 时可设置环境变量 `CHROME_PATH` 指向可执行文件。脚本使用离线浏览器与模拟时钟，验证限帧、休眠、昼夜切换、粒子复用和资源释放。脚本及测试依赖无需导入 Wallpaper Engine。
+
+如有优化前的壁纸副本，运行 `node tests/compare.cjs "稳定版壁纸目录"`。该目录应包含原来的 `index.html` 和 `src/`。脚本在两个隔离的测试页面中使用相同随机序列和模拟时钟，对比 12 种天气的昼夜、过渡、默认及双倍密度，共 72 组画布像素。实际显示帧率仍需在 Wallpaper Engine 中确认。
+
+## 版本与发布
+
+在 Wallpaper Engine 中选中壁纸，滚动到属性面板底部的“关于壁纸”即可查看版本号和更新日期。桌面画面不会显示版本信息。
+
+仓库根目录的 `VERSION` 记录发布版本号，`CHANGELOG.md` 按时间倒序记录更新。更新版本时，同步修改本页、`Wallpaper Engine/project.json` 的介绍和各语言的“关于壁纸”文字。保留项目顶层的数值字段 `version`。运行 `node tests/version.cjs` 可检查版本和日期是否一致。
+
+发布时打开已关联原创意工坊条目的本地项目，保留其 `workshopid`、`workshopurl` 和可见性设置。确认编辑器显示“发布更新”，再提交。仓库的更新日志不会自动同步到 Steam。
+
 ## 目录结构
 
 ```text
 .
 ├── README.md
+├── VERSION
+├── CHANGELOG.md
+├── tests/
 ├── Wallpaper Engine/
 │   ├── index.html
 │   ├── preview.gif

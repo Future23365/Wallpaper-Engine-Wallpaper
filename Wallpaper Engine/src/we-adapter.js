@@ -6,7 +6,8 @@
   const pending = [];
   let queuedFlush = false;
   let lastResetStorage = false;
-  let weFpsLimit = 0;
+  let weFpsLimit = null;
+  let destroyed = false;
   const AUTO_WEATHER_RANGE_KEYS = {
     autoweatherclear: "clear",
     autoweathercloud: "cloud",
@@ -37,6 +38,7 @@
   }
 
   function enqueue(action) {
+    if (destroyed) return;
     if (window.WeatherCommon) {
       action();
       return;
@@ -96,33 +98,43 @@
   }
 
   function resetLocalStorage() {
-    localStorage.removeItem("breezy_weather_html_config");
+    cfg.resetStorage();
     if (cfg?.config) {
       cfg.config.perWeather = {};
     }
     if (cfg?.constants?.DEFAULT_GLOBAL) {
       cfg.applyGlobalPatch(cfg.constants.DEFAULT_GLOBAL);
     }
+    if (weFpsLimit !== null) cfg.setHostFps(weFpsLimit);
     cfg.saveConfig();
+    window.WeatherUI?.stopAutoWeather();
+    window.WeatherUI?.applyPageOverrides();
     enqueue(() => window.WeatherCommon?.resize());
     enqueue(() => window.WeatherCommon?.refresh(0));
   }
 
   // 应用配置并触发刷新/重置尺寸。
-  function applyPatch(patch, refresh, resize, transitionMs) {
-    if (!patch) return;
+  function applyPatch(patch, refresh, resize, transitionMs, weatherChanged = false) {
+    if (destroyed || !patch) return;
+    const global = cfg.getGlobalConfig();
+    for (const key of Object.keys(patch)) {
+      const value = patch[key];
+      if (global[key] === value || (Array.isArray(value) &&
+          value.length === global[key].length && value.every((item, i) => item === global[key][i]))) {
+        delete patch[key];
+      }
+    }
+    if (!Object.keys(patch).length && !weatherChanged) return;
     cfg.applyGlobalPatch(patch);
     cfg.saveConfig();
-    window.WeatherUI?.syncFpsControls?.();
     if ("weather" in patch) {
+      const select = window.WeatherUI?.dom?.weatherSelect;
+      if (select) select.value = global.weather;
       window.WeatherUI?.syncWeatherControls?.();
       window.WeatherUI?.syncSunPositionControl?.();
     }
-    if ("autoWeather" in patch || "autoWeatherInterval" in patch) {
+    if ("autoWeather" in patch || "autoWeatherInterval" in patch || "autoWeatherRange" in patch) {
       window.WeatherUI?.syncAutoWeatherControls?.();
-      window.WeatherUI?.scheduleAutoWeather?.();
-    }
-    if ("autoWeatherRange" in patch) {
       window.WeatherUI?.syncAutoWeatherRangeControls?.();
       window.WeatherUI?.scheduleAutoWeather?.();
     }
@@ -141,6 +153,7 @@
     }
     if ("tilt" in patch || "tiltX" in patch || "tiltY" in patch) {
       window.WeatherUI?.syncTiltControls?.();
+      window.WeatherCommon?.updateTilt();
     }
     if ("sunPos" in patch) {
       window.WeatherUI?.syncSunPositionControl?.();
@@ -154,17 +167,21 @@
     if ("dprLevel" in patch) {
       window.WeatherUI?.syncDprLevelControls?.();
     }
-    if (resize) {
+    if (resize && "dprLevel" in patch) {
       enqueue(() => window.WeatherCommon?.resize());
     }
     if (refresh) {
       enqueue(() => window.WeatherCommon?.refresh(transitionMs));
+    } else {
+      window.WeatherCommon?.invalidate();
     }
   }
 
   function applyWeatherPatch(targetWeather, weatherPatch, refresh, transitionMs = 0) {
+    if (destroyed) return;
     const kind = normalizeWeatherKind(targetWeather, cfg.config.global.weather || "clear");
     const weatherCfg = cfg.getWeatherConfig(kind);
+    if (Object.keys(weatherPatch).every(key => weatherCfg[key] === weatherPatch[key])) return;
     Object.assign(weatherCfg, weatherPatch);
     cfg.saveConfig();
     window.WeatherUI?.syncWeatherControls?.();
@@ -215,13 +232,22 @@
       weather: cfg.config.global.weather,
       time: cfg.config.global.time,
       dprLevel: cfg.config.global.dprLevel,
-      canvas: state || null,
+      effectiveFps: cfg.effectiveFps(),
+      canvas: state ? { ...state } : null,
     };
   }
 
   function destroy() {
     enqueue(() => window.WeatherCommon?.destroy());
   }
+
+  window.WeatherAdapter = {
+    dispose() {
+      destroyed = true;
+      pending.length = 0;
+      window.removeEventListener("load", flushPending);
+    },
+  };
 
   // URL 参数仅用于本地预览。
   const params = new URLSearchParams(window.location.search);
@@ -273,14 +299,13 @@
   // Wallpaper Engine 监听器必须挂全局且支持增量字段。
   window.wallpaperPropertyListener = {
     applyUserProperties(properties) {
-      if (!properties) return;
+      if (destroyed || !properties) return;
       const userPatch = {};
       const weatherPatch = {};
       let refresh = false;
       let resize = false;
       let transitionMs = cfg.getGlobalConfig()?.transitionMs ?? 800;
       let autoTimeChanged = false;
-      let weatherDirty = false;
 
       if (properties.mode?.value !== undefined) {
         userPatch.weather = normalizeWeatherKind(properties.mode.value, cfg.config.global.weather || "clear");
@@ -340,7 +365,6 @@
           0,
           2
         );
-        weatherDirty = true;
         refresh = true;
       }
       let rangeTouched = false;
@@ -428,7 +452,7 @@
         const autoWeatherEnabled = ("autoWeather" in userPatch)
           ? userPatch.autoWeather === true
           : cfg.config.global.autoWeather === true;
-        if (randomTimeEnabled && autoWeatherEnabled) {
+        if (randomTimeEnabled && autoWeatherEnabled && userPatch.weather !== cfg.config.global.weather) {
           userPatch.time = Math.random() < 0.5 ? "day" : "night";
           userPatch.autoTime = false;
           refresh = true;
@@ -437,34 +461,31 @@
 
       if (properties.animate?.value !== undefined) {
         weatherPatch.animate = parseBool(properties.animate.value);
-        weatherDirty = true;
         refresh = true;
       }
       if (properties.speed?.value !== undefined) {
         const displaySpeed = normalizeNumber(properties.speed.value, weatherCfg.speed ?? 1, 0.25, 5);
         const isWind = targetWeather === "wind" || targetWeather === "hail";
         weatherPatch.speed = isWind ? displaySpeed / 2 : displaySpeed;
-        weatherDirty = true;
         refresh = true;
       }
       if (properties.wind?.value !== undefined) {
         const windCfg = cfg.getWeatherConfig("wind");
         const displaySpeed = normalizeNumber(properties.wind.value, (windCfg.speed ?? 0.5) * 2, 0.25, 5);
-        windCfg.speed = displaySpeed / 2;
-        cfg.saveConfig();
-        window.WeatherUI?.syncWeatherControls?.();
         if (targetWeather === "wind") {
+          weatherPatch.speed ??= displaySpeed / 2;
           refresh = true;
+        } else if (windCfg.speed !== displaySpeed / 2) {
+          windCfg.speed = displaySpeed / 2;
+          cfg.saveConfig();
         }
       }
       if (properties.flash?.value !== undefined) {
         weatherPatch.flash = parseBool(properties.flash.value);
-        weatherDirty = true;
         refresh = true;
       }
       if (properties.clouddrift?.value !== undefined) {
         weatherPatch.cloudDrift = parseBool(properties.clouddrift.value);
-        weatherDirty = true;
         refresh = true;
       }
       if (properties.clouddriftspeed?.value !== undefined) {
@@ -474,33 +495,31 @@
           0,
           10
         );
-        weatherDirty = true;
         refresh = true;
       }
       if (properties.clouddriftdirection?.value !== undefined) {
         weatherPatch.cloudDriftDirection = properties.clouddriftdirection.value;
-        weatherDirty = true;
         refresh = true;
       }
 
+      const weatherDirty = Object.keys(weatherPatch).some(key => weatherCfg[key] !== weatherPatch[key]);
       if (weatherDirty) {
         Object.assign(weatherCfg, weatherPatch);
-        cfg.saveConfig();
         window.WeatherUI?.syncWeatherControls?.();
       }
 
-      applyPatch(userPatch, refresh, resize, transitionMs);
+      applyPatch(userPatch, refresh, resize, transitionMs, weatherDirty);
     },
     applyGeneralProperties(properties) {
-      if (!properties) return;
-      if (properties.fps !== undefined) {
-        weFpsLimit = properties.fps;
-        const override = cfg.getGlobalConfig()?.fpsOverride === true;
-        if (override) return;
-        cfg.applyGlobalPatch({ fpsLimit: properties.fps, fpsLocked: true });
-        cfg.saveConfig();
-        window.WeatherUI?.syncFpsControls?.();
-      }
+      if (destroyed || !properties) return;
+      if (properties.fps == null) return;
+      const fps = Number(properties.fps);
+      if (!Number.isFinite(fps) || fps < 0) return;
+      if (weFpsLimit === fps) return;
+      weFpsLimit = fps;
+      cfg.setHostFps(fps);
+      window.WeatherUI?.syncFpsControls?.();
+      window.WeatherCommon?.invalidate();
     },
   };
 })();

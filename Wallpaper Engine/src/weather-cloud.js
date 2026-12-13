@@ -2,7 +2,7 @@
   const common = window.WeatherCommon;
   if (!common) return;
 
-  const { ctx, utils, getState, ThunderFlash, getWeatherConfig, getFadeAlpha, getGlobalConfig } = common;
+  const { ctx, utils, getState, ThunderFlash, getWeatherConfig, getFadeAlpha } = common;
   const { TWO_PI, degToRad, rand } = utils;
 
   const CLOUD = 1;
@@ -16,11 +16,9 @@
     constructor(sizes, type, daylight, darkMode, kind) {
       this.clouds = [];
       this.stars = [];
-      const flashEnabled = getWeatherConfig ? getWeatherConfig("thunder")?.flash !== false : true;
-      this.thunder = type === THUNDER && flashEnabled ? new ThunderFlash() : null;
-      const driftConfig = getWeatherConfig ? getWeatherConfig(kind) : null;
-      this.driftEnabled = driftConfig ? driftConfig.cloudDrift !== false : true;
-      this.driftMode = driftConfig?.cloudDriftDirection || "random";
+      const settings = getWeatherConfig(kind);
+      this.thunder = type === THUNDER && settings.flash !== false ? new ThunderFlash() : null;
+      this.driftMode = settings.cloudDriftDirection || "random";
       this.driftDirection = this.resolveDriftDirection(this.driftMode);
       this.driftOffset = 0;
       this.driftSpeedBase = sizes[0] * 0.00002;
@@ -127,52 +125,59 @@
           const widthRange = canvasSize;
           const heightRange = (canvasSize - h) * 0.5 + w * 1.1111;
           const radius = 0.00125 * canvasSize * (0.5 + Math.random());
-          const density = getWeatherConfig ? (getWeatherConfig(this.kind)?.density ?? 1) : 1;
-          const scale = Math.max(0, Math.min(2, parseFloat(String(density))));
-          const starCount = Math.max(0, Math.round(50 * scale));
-          this.stars = Array.from({ length: starCount }, (_, i) => {
+          this.starPool = new WeatherParticles(50, (_, i) => {
             const x = rand(0, widthRange) - 0.5 * (canvasSize - w);
             const y = rand(0, heightRange) - 0.5 * (canvasSize - h);
             const duration = rand(2500, 5000);
             return new StarField(x, y, radius, colors[i % colors.length], duration);
           });
+          this.stars = this.starPool.active;
         }
       }
     }
 
-    update(interval) {
-      if (this.driftEnabled) {
-        const driftConfig = getWeatherConfig ? getWeatherConfig(this.kind) : null;
-        const speedScale = driftConfig ? (driftConfig.cloudDriftSpeed ?? 1) : 1;
-        const mode = driftConfig?.cloudDriftDirection || "random";
-        if (mode !== this.driftMode) {
-          this.driftMode = mode;
-          this.driftDirection = this.resolveDriftDirection(mode);
-        }
-        const driftSpeed = this.driftSpeedBase * speedScale;
-        this.driftOffset += this.driftDirection * driftSpeed * interval;
-        // 漂移做环绕，保证云层连续。
-        const wrap = getState().width;
-        if (this.driftOffset > wrap) this.driftOffset -= wrap;
-        if (this.driftOffset < -wrap) this.driftOffset += wrap;
+    configure(settings) {
+      this.starPool?.setDensity(settings.density);
+      this.driftEnabled = settings.cloudDrift !== false;
+      this.driftSpeed = this.driftSpeedBase * (settings.cloudDriftSpeed ?? 1);
+      const mode = settings.cloudDriftDirection || "random";
+      if (mode !== this.driftMode) {
+        this.driftMode = mode;
+        this.driftDirection = this.resolveDriftDirection(mode);
       }
-      this.clouds.forEach((c) => c.move(interval, this.driftOffset));
-      this.stars.forEach((s) => s.shine(interval));
+      if (this.kind === "thunder") {
+        this.thunder = settings.flash === false ? null : this.thunder ?? new ThunderFlash();
+      }
+    }
+
+    update(interval) {
+      const { width, rotation2D, rotation3D } = getState();
+      const tiltX = Math.sin(degToRad(rotation2D)) * 0.4;
+      const tiltY = Math.sin(degToRad(rotation3D)) * 0.5;
+      if (this.driftEnabled) {
+        this.driftOffset += this.driftDirection * this.driftSpeed * interval;
+        // 漂移做环绕，保证云层连续。
+        if (this.driftOffset > width) this.driftOffset -= width;
+        if (this.driftOffset < -width) this.driftOffset += width;
+      }
+      for (const c of this.clouds) c.move(interval, this.driftOffset, width, tiltX, tiltY);
+      for (const s of this.stars) s.shine(interval);
       if (this.thunder) this.thunder.shine(interval);
     }
 
     draw() {
       const { width, height } = getState();
-      const fade = typeof getFadeAlpha === "function" ? getFadeAlpha() : 1;
-      if (this.thunder) {
-        ctx.save();
-        ctx.globalAlpha = fade;
-        ctx.fillStyle = `rgba(${this.thunder.r}, ${this.thunder.g}, ${this.thunder.b}, ${this.thunder.alpha * 0.66})`;
-        ctx.fillRect(0, 0, width, height);
-        ctx.restore();
+      const fade = getFadeAlpha();
+      this.thunder?.draw(width, height, fade);
+      // 星点和云只改变颜色及透明度，在整组绘制后统一恢复。
+      ctx.save();
+      for (const star of this.stars) {
+        if (star.centerX + star.radius < 0 || star.centerX - star.radius > width ||
+            star.centerY + star.radius < 0 || star.centerY - star.radius > height) continue;
+        star.draw(fade);
       }
-      this.stars.forEach((s) => s.draw());
-      this.clouds.forEach((c) => c.draw());
+      for (const c of this.clouds) c.draw(width, height, fade);
+      ctx.restore();
     }
   }
 
@@ -190,12 +195,10 @@
       this.progress = 0;
     }
 
-    move(interval, driftOffset) {
-      const { width, rotation2D, rotation3D } = getState();
-      const x = this.initCX + driftOffset + Math.sin(degToRad(rotation2D)) * 0.4 * this.radius * this.moveFactor;
-      this.baseX = x;
+    move(interval, driftOffset, width, tiltX, tiltY) {
+      const x = this.initCX + driftOffset + tiltX * this.radius * this.moveFactor;
       this.centerX = ((x % width) + width) % width;
-      this.centerY = this.initCY - Math.sin(degToRad(rotation3D)) * 0.5 * this.radius * this.moveFactor;
+      this.centerY = this.initCY - tiltY * this.radius * this.moveFactor;
       this.progress = (this.progress + interval) % this.duration;
       const half = 0.5 * this.duration;
       if (this.progress < half) {
@@ -205,14 +208,11 @@
       }
     }
 
-    draw() {
-      const width = getState().width;
-      ctx.save();
+    draw(width, height, fade) {
+      if (this.centerY + this.radius < 0 || this.centerY - this.radius > height) return;
       ctx.fillStyle = this.color;
-      const fade = typeof getFadeAlpha === "function" ? getFadeAlpha() : 1;
       ctx.globalAlpha = this.alpha * fade;
-      const baseX = Number.isFinite(this.baseX) ? this.baseX : this.centerX;
-      const x = ((baseX % width) + width) % width;
+      const x = this.centerX;
       for (let i = -1; i <= 1; i += 1) {
         const px = x + width * i;
         if (px + this.radius < 0 || px - this.radius > width) continue;
@@ -220,7 +220,6 @@
         ctx.arc(px, this.centerY, this.radius, 0, TWO_PI);
         ctx.fill();
       }
-      ctx.restore();
     }
   }
 
@@ -245,15 +244,12 @@
       }
     }
 
-    draw() {
-      ctx.save();
+    draw(fade) {
       ctx.fillStyle = this.color;
-      const fade = typeof getFadeAlpha === "function" ? getFadeAlpha() : 1;
       ctx.globalAlpha = this.alpha * fade;
       ctx.beginPath();
       ctx.arc(this.centerX, this.centerY, this.radius, 0, TWO_PI);
       ctx.fill();
-      ctx.restore();
     }
   }
 

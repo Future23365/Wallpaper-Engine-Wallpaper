@@ -139,13 +139,14 @@
             DEFAULT_GLOBAL.autoWeatherRange
           ),
           dprLevel: normalizeDprLevel(parsed.global?.dprLevel, DEFAULT_GLOBAL.dprLevel),
-          fpsLimit: normalizeNumber(parsed.global?.fpsLimit, DEFAULT_GLOBAL.fpsLimit, 0, 240),
+          fpsLimit: parsed.global?.fpsOverride === true
+            ? normalizeNumber(parsed.global.fpsLimit, DEFAULT_GLOBAL.fpsLimit, 0, 240) : 0,
           debug: normalizeBoolean(parsed.global?.debug, DEFAULT_GLOBAL.debug),
           transitionMs: normalizeNumber(parsed.global?.transitionMs, DEFAULT_GLOBAL.transitionMs, 0, 4000),
           showFps: normalizeBoolean(parsed.global?.showFps, DEFAULT_GLOBAL.showFps),
           randomTime: normalizeBoolean(parsed.global?.randomTime, DEFAULT_GLOBAL.randomTime),
           fpsOverride: normalizeBoolean(parsed.global?.fpsOverride, DEFAULT_GLOBAL.fpsOverride),
-          fpsLocked: normalizeBoolean(parsed.global?.fpsLocked, DEFAULT_GLOBAL.fpsLocked),
+          fpsLocked: false,
         },
         perWeather: parsed.perWeather || {},
       };
@@ -159,8 +160,41 @@
 
   const config = loadConfig();
 
+  // 滑块连续输入时合并写入，页面隐藏或销毁前同步落盘。
+  let saveTimer = 0;
+  let lastSaved = null;
+  function flushConfig() {
+    if (!saveTimer) return;
+    clearTimeout(saveTimer);
+    saveTimer = 0;
+    try {
+      const data = JSON.stringify(config);
+      if (data !== lastSaved) localStorage.setItem(STORAGE_KEY, data);
+      lastSaved = data;
+    } catch {
+      // 禁用本地存储时仍允许本次会话继续使用壁纸。
+    }
+  }
+
   function saveConfig() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+    if (!saveTimer) saveTimer = setTimeout(flushConfig, 150);
+  }
+
+  function resetStorage() {
+    lastSaved = null;
+    try { localStorage.removeItem(STORAGE_KEY); } catch { /* 仅重置内存配置 */ }
+  }
+
+  // 手动档保持用户选定的帧率。适配器记录最新全局值，切回自动时立即应用。
+  function setHostFps(value) {
+    if (!config.global.fpsOverride) {
+      config.global.fpsLimit = normalizeNumber(value, config.global.fpsLimit, 0, 240);
+    }
+    config.global.fpsLocked = true;
+  }
+
+  function effectiveFps() {
+    return config.global.fpsLimit;
   }
 
   function getWeatherConfig(kind) {
@@ -263,6 +297,12 @@
       DEFAULT_GLOBAL,
     },
     saveConfig,
+    flushConfig,
+    resetStorage,
+    setHostFps,
+    effectiveFps,
+    // 时间单位为毫秒，角度单位为度。
+    render: { maxDelta: 100, tiltEpsilon: 0.001, resizeDelay: 80 },
     getWeatherConfig,
     applyGlobalPatch,
     getGlobalConfig: () => config.global,

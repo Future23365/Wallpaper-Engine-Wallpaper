@@ -1,11 +1,18 @@
 {
 	"contentrating" : "Everyone",
-	"description" : "项目的灵感来源于github上面的项目：\"breezy-weather\"和\"GeometricWeather\"（前者fork了后者持续在维护）这两个天气app的动态效果。\n\n该壁纸无网络请求，不会根据现实天气自动选择。只支持手动选择天气或者随机天气。\n\nWallpaper Engine里面标记了“每个天气单独生效”的设置只对当前作用的天气生效。比如当前桌面上显示的是晴，只对晴设置生效。由于Wallpaper Engine的设置页面是静态的，所以有时候会和当前桌面显示的天气不一致，此时更改Wallpaper Engine的设置会把Wallpaper Engine的设置进行同步。",
+	"description" : "v1.1.0 · 2026-12-13\n优化粒子绘制和天气切换。关闭动画后，画面静止时停止重绘。\n\n项目的灵感来源于github上面的项目：\"breezy-weather\"和\"GeometricWeather\"（前者fork了后者持续在维护）这两个天气app的动态效果。\n\n该壁纸无网络请求，不会根据现实天气自动选择。只支持手动选择天气或者随机天气。\n\nWallpaper Engine里面标记了“每个天气单独生效”的设置只对当前作用的天气生效。比如当前桌面上显示的是晴，只对晴设置生效。由于Wallpaper Engine的设置页面是静态的，所以有时候会和当前桌面显示的天气不一致，此时更改Wallpaper Engine的设置会把Wallpaper Engine的设置进行同步。",
 	"file" : "index.html",
 	"general" : 
 	{
 		"properties" : 
 		{
+			"aboutwallpaper" :
+			{
+				"index" : 36,
+				"order" : 136,
+				"text" : "ui_about_wallpaper",
+				"type" : "text"
+			},
 			"animate" : 
 			{
 				"index" : 20,
@@ -533,6 +540,7 @@
 		{
 			"en-us" : 
 			{
+				"ui_about_wallpaper" : "**About this wallpaper**\nVersion  v1.1.0\nUpdated  2026-12-13",
 				"ui_animate" : "Animation",
 				"ui_auto_time" : "Auto day/night (based on sunrise/sunset)",
 				"ui_auto_weather" : "Auto weather",
@@ -614,6 +622,7 @@
 			},
 			"zh-chs" : 
 			{
+				"ui_about_wallpaper" : "**关于壁纸**\n当前版本  v1.1.0\n更新日期  2026-12-13",
 				"ui_animate" : "动画开关",
 				"ui_auto_time" : "自动切换昼夜（按照日出日落时间，自动切换昼夜模式）",
 				"ui_auto_weather" : "自动切换天气",
@@ -695,6 +704,7 @@
 			},
 			"zh-cht" : 
 			{
+				"ui_about_wallpaper" : "**關於桌布**\n目前版本  v1.1.0\n更新日期  2026-12-13",
 				"ui_animate" : "動畫開關",
 				"ui_auto_time" : "自動切換晝夜（依日出日落時間切換晝夜模式）",
 				"ui_auto_weather" : "自動切換天氣",
@@ -776,6 +786,7 @@
 			},
 			"ja-jp" : 
 			{
+				"ui_about_wallpaper" : "**この壁紙について**\nバージョン  v1.1.0\n更新日  2026-12-13",
 				"ui_animate" : "アニメーション",
 				"ui_auto_time" : "日の出/日の入りに合わせて昼夜を自動切替",
 				"ui_auto_weather" : "天気を自動切替",
@@ -857,6 +868,7 @@
 			},
 			"ko-kr" : 
 			{
+				"ui_about_wallpaper" : "**배경화면 정보**\n현재 버전  v1.1.0\n업데이트 날짜  2026-12-13",
 				"ui_animate" : "애니메이션",
 				"ui_auto_time" : "일출/일몰에 따라 주야 자동 전환",
 				"ui_auto_weather" : "날씨 자동 전환",
@@ -938,6 +950,7 @@
 			},
 			"fr-fr" : 
 			{
+				"ui_about_wallpaper" : "**À propos du fond d’écran**\nVersion  v1.1.0\nMise à jour  2026-12-13",
 				"ui_animate" : "Animation",
 				"ui_auto_time" : "Jour/nuit auto (lever/coucher du soleil)",
 				"ui_auto_weather" : "Météo automatique",
@@ -1019,6 +1032,7 @@
 			},
 			"de-de" : 
 			{
+				"ui_about_wallpaper" : "**Über dieses Hintergrundbild**\nVersion  v1.1.0\nAktualisiert am  2026-12-13",
 				"ui_animate" : "Animation",
 				"ui_auto_time" : "Tag/Nacht automatisch (Sonnenauf-/untergang)",
 				"ui_auto_weather" : "Wetter automatisch",
@@ -1100,6 +1114,7 @@
 			},
 			"es-es" : 
 			{
+				"ui_about_wallpaper" : "**Acerca de este fondo**\nVersión  v1.1.0\nActualizado el  2026-12-13",
 				"ui_animate" : "Animación",
 				"ui_auto_time" : "Día/noche automático (amanecer/atardecer)",
 				"ui_auto_weather" : "Clima automático",
@@ -1181,6 +1196,7 @@
 			},
 			"ru-ru" : 
 			{
+				"ui_about_wallpaper" : "**Об обоях**\nВерсия  v1.1.0\nДата обновления  2026-12-13",
 				"ui_animate" : "Анимация",
 				"ui_auto_time" : "Авто день/ночь (восход/закат)",
 				"ui_auto_weather" : "Авто погода",
