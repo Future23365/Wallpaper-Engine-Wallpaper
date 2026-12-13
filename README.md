@@ -8,7 +8,7 @@
 
 ## 功能概览
 
-- 共 18 种场景，支持晴、多云、阴、雾、霾、雨、雨夹雪、雪、冰雹、雷、雷暴、风、极光、日出、日落、月亮、太阳雨和彩虹。
+- 共 25 种场景，支持晴、多云、阴、雾、霾、雨、雨夹雪、雪、冰雹、雷、雷暴、风、极光、日出、日落、月亮、太阳雨、彩虹、日食、樱花、萤火虫、枫叶、涟漪、行星和银河。
 - 支持白天/夜晚、自动昼夜、随机昼夜与自动天气切换。
 - 支持粒子密度、动画速度、云层漂移、闪电、鼠标倾斜、FPS、DPR 等参数配置。
 - 纯静态资源运行，无需构建，适合导入 Wallpaper Engine。
@@ -16,7 +16,7 @@
 
 ### 固定配色的天象
 
-昼夜仍只有白天和晚上。以下六种效果都在“天气”中选择，也能加入自动天气范围。切换昼夜不会重置这些效果。切回原有天气时会使用当前昼夜设置。
+昼夜仍只有白天和晚上。以下十种效果都在“天气”中选择，也能加入自动天气范围。切换昼夜不会重置这些效果。切回原有天气时会使用当前昼夜设置。
 
 | 天气 | `mode` | 画面 | 密度控制 |
 |---|---|---|---|
@@ -26,8 +26,18 @@
 | 月亮 | `moon` | 带光晕的圆月、星空和淡色云层 | 星点、流星 |
 | 太阳雨 | `sunshower` | 晴天的旋转光晕与细雨，支持太阳位置设置 | 雨滴 |
 | 彩虹 | `rainbow` | 七色圆弧和缓慢飘动的云层 | 漂浮光点 |
+| 日食 | `eclipse` | 暗色圆盘、旋转日冕与钻石环 | 星点、流星 |
+| 萤火虫 | `firefly` | 在夜色中游动的黄绿色光点，开启鼠标倾斜后会避让指针 | 萤火虫 |
+| 行星 | `planet` | 带有弧形云纹的行星、倾斜光环与绕行卫星 | 星点、流星 |
+| 银河 | `galaxy` | 缓慢转动的蓝紫色星带、星云、闪烁星群和流星 | 星点、流星 |
 
 例如打开 `index.html?debug=1&mode=sunrise` 即可预览。日出、日落是两个可单独选择的动画，自动昼夜中的日出时间和日落时间仍只决定白天和晚上的分界。
+
+### 四季与水面
+
+樱花（`sakura`）和枫叶（`maple`）随风翻转飘落，夜晚会出现月亮。涟漪（`ripple`）有浅青色和深蓝色两种水面，雨点落下时会产生多圈渐淡的波纹。这三种效果跟随原有昼夜设置，密度分别控制花瓣、枫叶和水波数量。
+
+可在浏览器打开 `index.html?mode=galaxy&debug=1` 直接预览银河，或使用 `window.WeatherBG.setMode("galaxy")` 切换。已自定义自动切换范围的用户可以在“自动范围”中勾选新增的场景。
 
 ## 项目缘起
 
@@ -99,7 +109,7 @@ http://localhost:8080/Wallpaper%20Engine/?mode=rain&time=night&debug=1
 
 | WE 字段名 | 类型 | 建议范围/枚举 | 默认值 | 说明 | Config 字段 |
 | --- | --- | --- | --- | --- | --- |
-| `mode` | 选项 | `clear` / `cloud(partly_cloudy)` / `cloudy(overcast)` / `fog` / `haze` / `rain` / `sleet` / `snow` / `hail` / `thunder` / `thunderstorm` / `wind` / `aurora` / `sunrise` / `sunset` / `moon` / `sunshower` / `rainbow` | `clear` | 天气模式；括号内为外部 API 兼容别名 | `weather` |
+| `mode` | 选项 | `clear` / `cloud(partly_cloudy)` / `cloudy(overcast)` / `fog` / `haze` / `rain` / `sleet` / `snow` / `hail` / `thunder` / `thunderstorm` / `wind` / `aurora` / `sunrise` / `sunset` / `moon` / `sunshower` / `rainbow` / `eclipse` / `sakura` / `firefly` / `maple` / `ripple` / `planet` / `galaxy` | `clear` | 天气模式；括号内为外部 API 兼容别名 | `weather` |
 | `timeofday` | 选项 | `day` / `night` | `day` | 昼夜模式 | `time` |
 | `autotime` | 开关 | `true` / `false` | `false` | 自动昼夜切换，使用日出/日落时间 | `autoTime` |
 | `randomtime` | 开关 | `true` / `false` | `false` | 自动切换天气时随机切换昼夜 | `randomTime` |
@@ -126,6 +136,13 @@ http://localhost:8080/Wallpaper%20Engine/?mode=rain&time=night&debug=1
 | `autoweathermoon` | 开关 | `true` / `false` | `true` | 自动切换范围（月亮） | `autoWeatherRange` |
 | `autoweathersunshower` | 开关 | `true` / `false` | `true` | 自动切换范围（太阳雨） | `autoWeatherRange` |
 | `autoweatherrainbow` | 开关 | `true` / `false` | `true` | 自动切换范围（彩虹） | `autoWeatherRange` |
+| `autoweathereclipse` | 开关 | `true` / `false` | `true` | 自动切换范围（日食） | `autoWeatherRange` |
+| `autoweathersakura` | 开关 | `true` / `false` | `true` | 自动切换范围（樱花） | `autoWeatherRange` |
+| `autoweatherfirefly` | 开关 | `true` / `false` | `true` | 自动切换范围（萤火虫） | `autoWeatherRange` |
+| `autoweathermaple` | 开关 | `true` / `false` | `true` | 自动切换范围（枫叶） | `autoWeatherRange` |
+| `autoweatherripple` | 开关 | `true` / `false` | `true` | 自动切换范围（涟漪） | `autoWeatherRange` |
+| `autoweatherplanet` | 开关 | `true` / `false` | `true` | 自动切换范围（行星） | `autoWeatherRange` |
+| `autoweathergalaxy` | 开关 | `true` / `false` | `true` | 自动切换范围（银河） | `autoWeatherRange` |
 | `animate` | 开关 | `true` / `false` | `true` | 当前天气动画开关 | `perWeather.<weather>.animate` |
 | `particledensity` | 滑块 | `0 ~ 2` | `1` | 当前天气粒子密度 | `perWeather.<weather>.density` |
 | `speed` | 滑块 | `0.25 ~ 5` | `1` | 当前天气速度缩放 | `perWeather.<weather>.speed` |
@@ -188,7 +205,7 @@ URL 参数主要用于浏览器预览和调试：
 
 | 参数 | 说明 |
 | --- | --- |
-| `mode` | 天气模式，支持 `clear` / `cloud` / `cloudy` / `fog` / `haze` / `rain` / `sleet` / `snow` / `hail` / `thunder` / `thunderstorm` / `wind` / `aurora` / `sunrise` / `sunset` / `moon` / `sunshower` / `rainbow`，也兼容 `partly_cloudy` / `overcast` |
+| `mode` | 天气模式，支持 `clear` / `cloud` / `cloudy` / `fog` / `haze` / `rain` / `sleet` / `snow` / `hail` / `thunder` / `thunderstorm` / `wind` / `aurora` / `sunrise` / `sunset` / `moon` / `sunshower` / `rainbow` / `eclipse` / `sakura` / `firefly` / `maple` / `ripple` / `planet` / `galaxy`，也兼容 `partly_cloudy` / `overcast` |
 | `time` | `day` 或 `night` |
 | `autoTime` | `1` 或 `true` 开启自动昼夜 |
 | `dpr` | DPR 档位，支持 `auto` / `2` / `1.5` / `1.25` / `1` / `0.75` / `0.5` |

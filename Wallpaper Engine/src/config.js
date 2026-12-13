@@ -29,6 +29,39 @@
       bands: ["#FF8399", "#FFB26B", "#FFE782", "#8FE3AE", "#66D4F5", "#8996ED", "#BC99E7"],
     },
   };
+  // 新场景的 sky 为默认配色；只有指定 nightSky 的场景才在夜间换色。
+  // period 为秒，粒子数量按密度 1 计算，长度按视口短边归一化。
+  const EXTRA_EFFECTS = {
+    eclipse: {
+      sky: ["#10142F", "#393563", "#B57482"], period: 46,
+      radius: 0.148, disk: "#12142B", corona: "#FFE9B0",
+    },
+    sakura: {
+      sky: ["#8FC8F5", "#F8D2E2", "#FFF4F2"], nightSky: ["#292554", "#694E93", "#C27CA3"],
+      count: 74, period: 22, size: 0.017, colors: ["#F784AB", "#FFAEC9", "#FFE7EE"],
+    },
+    firefly: {
+      sky: ["#09182F", "#103F47", "#32765B"], count: 62, period: 25,
+      colors: ["#99F8AA", "#D3FF8B", "#FFF69B"], avoidance: 0.13,
+    },
+    maple: {
+      sky: ["#DA715E", "#FFBC78", "#FFEDBE"], nightSky: ["#222143", "#62375A", "#B76053"],
+      count: 39, period: 19, size: 0.029, colors: ["#BD3443", "#EF5B2E", "#FFAC35"],
+    },
+    ripple: {
+      sky: ["#327EAE", "#64BACD", "#ACE5DD"], nightSky: ["#111D45", "#234878", "#377D94"],
+      count: 19, period: 4.8, radius: 0.19,
+    },
+    planet: {
+      sky: ["#141537", "#433D86", "#C281AA"], period: 54,
+      radius: 0.225, colors: ["#FFDAA3", "#F49088", "#985AA0"],
+    },
+    galaxy: {
+      sky: ["#080D28", "#192657", "#504684"], period: 96, count: 1500,
+      tilt: -0.42, colors: ["#B4D8FF", "#F6EDFF", "#FFDEB1", "#FFFFFF"],
+    },
+  };
+  const SCENE_STYLES = { ...SKY_EFFECTS, ...EXTRA_EFFECTS };
   const WEATHER_KINDS = [
     "clear",
     "cloud",
@@ -42,7 +75,7 @@
     "thunder",
     "thunderstorm",
     "wind",
-    ...Object.keys(SKY_EFFECTS),
+    ...Object.keys(SCENE_STYLES),
   ];
   // 外部合同曾使用 partly_cloudy / overcast；内部继续保留已发布的 cloud / cloudy，避免破坏现有 WE 配置。
   const WEATHER_KIND_ALIASES = {
@@ -321,6 +354,7 @@
       AUTO_WEATHER_DEFAULT_MIN,
       WEATHER_KINDS,
       SKY_EFFECTS,
+      SCENE_STYLES,
       WEATHER_KIND_ALIASES,
       DPR_LEVELS,
       DEFAULT_GLOBAL,

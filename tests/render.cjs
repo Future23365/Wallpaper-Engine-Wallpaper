@@ -88,7 +88,9 @@ async function run(browser) {
   assert.deepEqual(await page.evaluate(() => [stage.width, stage.height]), [480, 270]);
 
   const kinds = await page.evaluate(() => WeatherConfig.constants.WEATHER_KINDS);
-  const extra = ["aurora", "sunrise", "sunset", "moon", "sunshower", "rainbow"];
+  const extra = ["aurora", "sunrise", "sunset", "moon", "sunshower", "rainbow",
+    "eclipse", "sakura", "firefly", "maple", "ripple", "planet", "galaxy"];
+  const varied = new Set(["sakura", "maple", "ripple"]);
   const { properties, localization } = require("../Wallpaper Engine/project.json").general;
   assert.deepEqual(properties.mode.options.map(option => option.value), kinds);
   assert.deepEqual(kinds.slice(12), extra);
@@ -110,8 +112,12 @@ async function run(browser) {
     assert.notEqual(still, first, kind + " 应有动画");
     await page.evaluate(() => properties({ timeofday: "night", transitionms: 800 }));
     await count(100);
-    assert.equal(await count(200), 0, kind + " 切换昼夜不应重建场景");
-    assert.ok(await page.evaluate(data => stage.toDataURL() === data, still), kind);
+    if (varied.has(kind)) {
+      assert.ok(await count(800) > 1, kind + " 应有昼夜过渡");
+    }
+    assert.equal(await count(200), 0, kind + " 静止后应休眠");
+    const unchanged = await page.evaluate(data => stage.toDataURL() === data, still);
+    assert.equal(unchanged, !varied.has(kind), kind + " 昼夜配色");
     await page.evaluate(k => properties({ ["autoweather" + k]: false }), kind);
     assert.ok(await page.evaluate(k => !WeatherBG.getState().autoWeatherRange.includes(k), kind));
     await page.evaluate(k => properties({ ["autoweather" + k]: true, animate: true }), kind);
@@ -140,6 +146,10 @@ async function run(browser) {
   assert.deepEqual(await page.evaluate(() => [stage.width, stage.height, WeatherBG.getState().weather]),
     [0, 0, kinds.at(-1)]);
   await page.goto(url.href + "?debug=1&mode=rain&autoTime=0");
+  assert.deepEqual(await page.evaluate(() =>
+    Array.from(WeatherUI.dom.weatherSelect.options, option => option.value)), kinds);
+  assert.deepEqual(await page.evaluate(() =>
+    Array.from(WeatherUI.dom.autoWeatherRangeInputs, input => input.value)), kinds);
   await page.evaluate(() => properties({ autoweather: false, animate: false }));
   await count(200);
   assert.equal(await count(200), 0);
@@ -196,7 +206,7 @@ async function run(browser) {
   });
   assert.deepEqual(rates, [30, 45, 60, 90, 120, 144, 30, 3]);
   assert.deepEqual(errors, []);
-  console.log("通过 4K 限帧、静止休眠、倾斜、自动昼夜、暂停恢复、DPR、18 种天气的昼夜场景、销毁、调试面板、存储和 144 Hz 模拟测试");
+  console.log("通过 4K 限帧、静止休眠、倾斜、自动昼夜、暂停恢复、DPR、25 种天气的昼夜场景、销毁、调试面板、存储和 144 Hz 模拟测试");
 }
 
 (async () => {

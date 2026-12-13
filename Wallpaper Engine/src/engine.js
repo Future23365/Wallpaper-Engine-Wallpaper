@@ -8,7 +8,7 @@
 
   const ctx = canvas.getContext("2d");
   const dom = ui.dom;
-  const { SKY_EFFECTS } = cfg.constants;
+  const { SCENE_STYLES } = cfg.constants;
 
   // 场景背景配色：保持简单以便平滑过渡与性能稳定。
   const BACKGROUNDS = {
@@ -308,7 +308,10 @@
 
   function drawBackground(kind, isDay, alpha = 1) {
     const mode = isDay ? "day" : "night";
-    const colors = SKY_EFFECTS[kind]?.sky || BACKGROUNDS[mode][kind] || BACKGROUNDS[mode].clear;
+    const style = SCENE_STYLES[kind];
+    const colors = style
+      ? (isDay ? style.sky : style.nightSky ?? style.sky)
+      : BACKGROUNDS[mode][kind] || BACKGROUNDS[mode].clear;
     let gradient = backgroundGradientCache.get(colors);
     if (!gradient) {
       gradient = ctx.createLinearGradient(0, 0, 0, height);
@@ -483,7 +486,9 @@
     const isDay = isDaytime();
     const nextSettings = cfg.getWeatherConfig(kind);
     // 固定天象跨昼夜时沿用在场的动画和粒子，仍记录实际时间供下一次切换使用。
-    if (!force && current && kind === activeKind && (isDay === activeIsDay || SKY_EFFECTS[kind])) {
+    const style = SCENE_STYLES[kind];
+    const fixedSky = style && !style.nightSky;
+    if (!force && current && kind === activeKind && (isDay === activeIsDay || fixedSky)) {
       activeIsDay = isDay;
       settings = nextSettings;
       current.configure?.(settings);
@@ -586,6 +591,12 @@
 
   window.WeatherCommon = {
     layers: {},
+    // 与鼠标倾斜共用输入，不为每个场景单独注册监听器。
+    pointer: {
+      get active() { return hasPointer && cfg.config.global.tilt; },
+      get x() { return pendingMouseX; },
+      get y() { return pendingMouseY; },
+    },
     ctx,
     utils: { TWO_PI, degToRad, rand, clamp, normalizeRotationDelta, tiltSine, visibleBounds, drawStrokes },
     registerWeather,
