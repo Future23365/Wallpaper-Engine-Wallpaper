@@ -232,7 +232,7 @@
     if (!dom.sunPosSelect) return;
     const kind = getActiveWeather();
     const wrapper = dom.sunPosSelect.closest("label");
-    if (kind !== "clear") {
+    if (kind !== "clear" && kind !== "sunshower") {
       if (wrapper) wrapper.style.display = "none";
       return;
     }

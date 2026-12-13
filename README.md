@@ -8,11 +8,26 @@
 
 ## 功能概览
 
-- 支持晴、多云、阴、雾、霾、雨、雨夹雪、雪、冰雹、雷、雷暴、风等天气场景。
+- 共 18 种场景，支持晴、多云、阴、雾、霾、雨、雨夹雪、雪、冰雹、雷、雷暴、风、极光、日出、日落、月亮、太阳雨和彩虹。
 - 支持白天/夜晚、自动昼夜、随机昼夜与自动天气切换。
 - 支持粒子密度、动画速度、云层漂移、闪电、鼠标倾斜、FPS、DPR 等参数配置。
 - 纯静态资源运行，无需构建，适合导入 Wallpaper Engine。
 - 默认隐藏调试 UI，可通过 URL 参数开启本地预览控制面板。
+
+### 固定配色的天象
+
+昼夜仍只有白天和晚上。以下六种效果都在“天气”中选择，也能加入自动天气范围。切换昼夜不会重置这些效果。切回原有天气时会使用当前昼夜设置。
+
+| 天气 | `mode` | 画面 | 密度控制 |
+|---|---|---|---|
+| 极光 | `aurora` | 星空中的青绿与蓝紫光带 | 星点、流星 |
+| 日出 | `sunrise` | 浅蓝和杏色天空，左侧朝阳 | 漂浮光点 |
+| 日落 | `sunset` | 紫红和橙色天空，右侧夕阳 | 漂浮光点 |
+| 月亮 | `moon` | 带光晕的圆月、星空和淡色云层 | 星点、流星 |
+| 太阳雨 | `sunshower` | 晴天的旋转光晕与细雨，支持太阳位置设置 | 雨滴 |
+| 彩虹 | `rainbow` | 七色圆弧和缓慢飘动的云层 | 漂浮光点 |
+
+例如打开 `index.html?debug=1&mode=sunrise` 即可预览。日出、日落是两个可单独选择的动画，自动昼夜中的日出时间和日落时间仍只决定白天和晚上的分界。
 
 ## 项目缘起
 
@@ -84,7 +99,7 @@ http://localhost:8080/Wallpaper%20Engine/?mode=rain&time=night&debug=1
 
 | WE 字段名 | 类型 | 建议范围/枚举 | 默认值 | 说明 | Config 字段 |
 | --- | --- | --- | --- | --- | --- |
-| `mode` | 选项 | `clear` / `cloud(partly_cloudy)` / `cloudy(overcast)` / `fog` / `haze` / `rain` / `sleet` / `snow` / `hail` / `thunder` / `thunderstorm` / `wind` | `clear` | 天气模式；括号内为外部 API 兼容别名 | `weather` |
+| `mode` | 选项 | `clear` / `cloud(partly_cloudy)` / `cloudy(overcast)` / `fog` / `haze` / `rain` / `sleet` / `snow` / `hail` / `thunder` / `thunderstorm` / `wind` / `aurora` / `sunrise` / `sunset` / `moon` / `sunshower` / `rainbow` | `clear` | 天气模式；括号内为外部 API 兼容别名 | `weather` |
 | `timeofday` | 选项 | `day` / `night` | `day` | 昼夜模式 | `time` |
 | `autotime` | 开关 | `true` / `false` | `false` | 自动昼夜切换，使用日出/日落时间 | `autoTime` |
 | `randomtime` | 开关 | `true` / `false` | `false` | 自动切换天气时随机切换昼夜 | `randomTime` |
@@ -105,6 +120,12 @@ http://localhost:8080/Wallpaper%20Engine/?mode=rain&time=night&debug=1
 | `autoweatherthunder` | 开关 | `true` / `false` | `true` | 自动切换范围：雷 | `autoWeatherRange` |
 | `autoweatherthunderstorm` | 开关 | `true` / `false` | `true` | 自动切换范围：雷暴 | `autoWeatherRange` |
 | `autoweatherwind` | 开关 | `true` / `false` | `true` | 自动切换范围：风 | `autoWeatherRange` |
+| `autoweatheraurora` | 开关 | `true` / `false` | `true` | 自动切换范围（极光） | `autoWeatherRange` |
+| `autoweathersunrise` | 开关 | `true` / `false` | `true` | 自动切换范围（日出） | `autoWeatherRange` |
+| `autoweathersunset` | 开关 | `true` / `false` | `true` | 自动切换范围（日落） | `autoWeatherRange` |
+| `autoweathermoon` | 开关 | `true` / `false` | `true` | 自动切换范围（月亮） | `autoWeatherRange` |
+| `autoweathersunshower` | 开关 | `true` / `false` | `true` | 自动切换范围（太阳雨） | `autoWeatherRange` |
+| `autoweatherrainbow` | 开关 | `true` / `false` | `true` | 自动切换范围（彩虹） | `autoWeatherRange` |
 | `animate` | 开关 | `true` / `false` | `true` | 当前天气动画开关 | `perWeather.<weather>.animate` |
 | `particledensity` | 滑块 | `0 ~ 2` | `1` | 当前天气粒子密度 | `perWeather.<weather>.density` |
 | `speed` | 滑块 | `0.25 ~ 5` | `1` | 当前天气速度缩放 | `perWeather.<weather>.speed` |
@@ -112,7 +133,7 @@ http://localhost:8080/Wallpaper%20Engine/?mode=rain&time=night&debug=1
 | `clouddriftdirection` | 选项 | `left` / `right` / `random` | `random` | 当前天气云层移动方向 | `perWeather.<weather>.cloudDriftDirection` |
 | `clouddriftspeed` | 滑块 | `0 ~ 10` | `1` | 当前天气云层移动速度 | `perWeather.<weather>.cloudDriftSpeed` |
 | `flash` | 开关 | `true` / `false` | `true` | 当前天气闪电闪屏，仅雷/雷暴有效 | `perWeather.<weather>.flash` |
-| `sunpos` | 选项 | `left` / `center` / `right` | `right` | 太阳位置 | `sunPos` |
+| `sunpos` | 选项 | `left` / `center` / `right` | `right` | 太阳位置（晴、太阳雨） | `sunPos` |
 | `tilt` | 开关 | `true` / `false` | `false` | 鼠标倾斜 | `tilt` |
 | `tiltx` | 滑块 | `0 ~ 2` | `1` | 左右倾斜强度 | `tiltX` |
 | `tilty` | 滑块 | `0 ~ 2` | `1` | 上下倾斜强度 | `tiltY` |
@@ -167,7 +188,7 @@ URL 参数主要用于浏览器预览和调试：
 
 | 参数 | 说明 |
 | --- | --- |
-| `mode` | 天气模式，支持 `clear` / `cloud` / `cloudy` / `fog` / `haze` / `rain` / `sleet` / `snow` / `hail` / `thunder` / `thunderstorm` / `wind`，也兼容 `partly_cloudy` / `overcast` |
+| `mode` | 天气模式，支持 `clear` / `cloud` / `cloudy` / `fog` / `haze` / `rain` / `sleet` / `snow` / `hail` / `thunder` / `thunderstorm` / `wind` / `aurora` / `sunrise` / `sunset` / `moon` / `sunshower` / `rainbow`，也兼容 `partly_cloudy` / `overcast` |
 | `time` | `day` 或 `night` |
 | `autoTime` | `1` 或 `true` 开启自动昼夜 |
 | `dpr` | DPR 档位，支持 `auto` / `2` / `1.5` / `1.25` / `1` / `0.75` / `0.5` |
@@ -222,7 +243,7 @@ window.WeatherBG.setQuality("1");
 
 在可加载 Playwright 和 Chromium 的 Node.js 环境下，从仓库根目录运行 `node tests/render.cjs`。使用本机 Chrome 时可设置环境变量 `CHROME_PATH` 指向可执行文件。脚本使用离线浏览器与模拟时钟，验证限帧、休眠、昼夜切换、粒子复用和资源释放。脚本及测试依赖无需导入 Wallpaper Engine。
 
-如有优化前的壁纸副本，运行 `node tests/compare.cjs "稳定版壁纸目录"`。该目录应包含原来的 `index.html` 和 `src/`。脚本在两个隔离的测试页面中使用相同随机序列和模拟时钟，对比 12 种天气的昼夜、过渡、默认及双倍密度，共 72 组画布像素。实际显示帧率仍需在 Wallpaper Engine 中确认。
+如有优化前的壁纸副本，运行 `node tests/compare.cjs "稳定版壁纸目录"`。该目录应包含原来的 `index.html` 和 `src/`。脚本在两个隔离的测试页面中使用相同随机序列和模拟时钟，按基线版本的场景顺序对比昼夜、过渡、默认及双倍密度，每种天气共 6 组画布像素。实际显示帧率仍需在 Wallpaper Engine 中确认。
 
 ## 版本与发布
 

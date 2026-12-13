@@ -8,20 +8,9 @@
   let lastResetStorage = false;
   let weFpsLimit = null;
   let destroyed = false;
-  const AUTO_WEATHER_RANGE_KEYS = {
-    autoweatherclear: "clear",
-    autoweathercloud: "cloud",
-    autoweathercloudy: "cloudy",
-    autoweatherfog: "fog",
-    autoweatherhaze: "haze",
-    autoweatherrain: "rain",
-    autoweathersleet: "sleet",
-    autoweathersnow: "snow",
-    autoweatherhail: "hail",
-    autoweatherthunder: "thunder",
-    autoweatherthunderstorm: "thunderstorm",
-    autoweatherwind: "wind",
-  };
+  const AUTO_WEATHER_RANGE_KEYS = Object.fromEntries(
+    cfg.constants.WEATHER_KINDS.map(kind => ["autoweather" + kind, kind])
+  );
 
   function normalizeNumber(value, fallback, min, max) {
     const parsed = typeof value === "number" ? value : parseFloat(String(value));

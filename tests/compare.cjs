@@ -4,7 +4,7 @@ const { resolve } = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { chromium } = require("playwright");
 
-async function capture(browser, directory) {
+async function capture(browser, directory, baselineKinds) {
   const page = await browser.newPage({ offline: true, viewport: { width: 960, height: 540 } });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -21,7 +21,10 @@ async function capture(browser, directory) {
     window.cancelAnimationFrame = () => { window.tick = null; };
   });
   await page.goto(pathToFileURL(resolve(directory, "index.html")).href + "?mode=clear&fps=90");
-  const result = await page.evaluate(async () => {
+  // 扩充天气列表后仍按基线的顺序采样，避免新增场景消耗随机数。
+  const kinds = await page.evaluate(() => WeatherConfig.constants.WEATHER_KINDS);
+  if (baselineKinds) assert.ok(baselineKinds.every(kind => kinds.includes(kind)));
+  const result = await page.evaluate(async modes => {
     const ctx = WeatherCommon.ctx;
     const hashes = {};
     const advance = frames => {
@@ -43,7 +46,7 @@ async function capture(browser, directory) {
     for (const time of ["day", "night"]) {
       WeatherBG.setTimeOfDay(time);
       let i = 0;
-      for (const kind of WeatherConfig.constants.WEATHER_KINDS) {
+      for (const kind of modes) {
         const key = time + "/" + kind;
         WeatherBG.setMode(kind, 800);
         dispatchEvent(new MouseEvent("mousemove", {
@@ -63,10 +66,10 @@ async function capture(browser, directory) {
     }
     WeatherBG.destroy();
     return hashes;
-  });
+  }, baselineKinds || kinds);
   assert.deepEqual(errors, []);
   await page.close();
-  return result;
+  return { kinds, hashes: result };
 }
 
 (async () => {
@@ -74,10 +77,11 @@ async function capture(browser, directory) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
   try {
     const before = await capture(browser, process.argv[2]);
-    const after = await capture(browser, resolve(__dirname, "../Wallpaper Engine"));
-    assert.equal(Object.keys(after).length, 72);
-    assert.deepEqual(Object.keys(before).filter(key => before[key] !== after[key]), []);
-    console.log("72 组画布像素一致，覆盖昼夜、天气过渡、倾斜、默认和双倍密度");
+    const after = await capture(browser, resolve(__dirname, "../Wallpaper Engine"), before.kinds);
+    const keys = Object.keys(before.hashes);
+    assert.equal(keys.length, before.kinds.length * 6);
+    assert.deepEqual(keys.filter(key => before.hashes[key] !== after.hashes[key]), []);
+    console.log(keys.length, "组画布像素一致，覆盖昼夜、天气过渡、倾斜、默认和双倍密度");
   } finally {
     await browser.close();
   }

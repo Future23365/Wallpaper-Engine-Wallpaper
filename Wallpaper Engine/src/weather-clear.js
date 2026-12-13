@@ -34,9 +34,12 @@
       const deltaY = Math.sin(degToRad(rotation3D)) * -0.3 * width;
       const sunPos = getGlobalConfig ? getGlobalConfig().sunPos : "right";
       const baseX = sunPos === "left" ? 0 : (sunPos === "center" ? width * 0.5 : width);
-      const fade = getFadeAlpha();
+      this.drawAt(baseX + deltaX, height * 0.12 + deltaY, getFadeAlpha());
+    }
+
+    drawAt(x, y, fade) {
       ctx.save();
-      ctx.translate(baseX + deltaX, height * 0.12 + deltaY);
+      ctx.translate(x, y);
 
       for (let i = 0; i < 3; i += 1) {
         ctx.save();
@@ -203,6 +206,9 @@
     }
   }
 
+  // 组合天象复用晴天光晕和夜晚星空，粒子池仍由场景持有。
+  common.layers.sun = sizes => new SunImplementor(sizes);
+  common.layers.stars = sizes => new MeteorShowerImplementor(sizes);
   common.registerWeather("clear", ({ sizes, isDay }) => (
     isDay ? new SunImplementor(sizes) : new MeteorShowerImplementor(sizes)
   ));

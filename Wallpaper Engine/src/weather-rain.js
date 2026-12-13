@@ -24,7 +24,11 @@
     setup(sizes, type, daylight) {
       let colors = [];
       let count = 75;
-      if (type === RAIN) {
+      if (this.kind === "sunshower") {
+        const shower = window.WeatherConfig.constants.SKY_EFFECTS.sunshower;
+        colors = shower.colors;
+        count = shower.drops;
+      } else if (type === RAIN) {
         colors = daylight ? ["#DFB372", "#98AFDE", "#FFFFFF"] : ["#B68E52", "#585C71", "#FFFFFF"];
       } else if (type === THUNDERSTORM) {
         colors = daylight ? ["#B68E52", "#6C5592", "#FFFFFF"] : ["#B68E52", "#585C71", "#FFFFFF"];
@@ -131,6 +135,7 @@
     }
   }
 
+  common.layers.sunshower = sizes => new RainImplementor(sizes, RAIN, true, "sunshower");
   common.registerWeather("rain", ({ sizes, isDay }) => new RainImplementor(sizes, RAIN, isDay, "rain"));
   common.registerWeather("sleet", ({ sizes, isDay }) => new RainImplementor(sizes, SLEET, isDay, "sleet"));
   common.registerWeather("thunderstorm", ({ sizes, isDay }) => new RainImplementor(sizes, THUNDERSTORM, isDay, "thunderstorm"));

@@ -2,6 +2,33 @@
   // 本地存储键，用于持久化调试配置。
   const STORAGE_KEY = "breezy_weather_html_config";
   const AUTO_WEATHER_DEFAULT_MIN = 5;
+  // 独立天象固定使用自己的配色，不改变全局昼夜。周期单位为秒，尺寸按短边缩放。
+  const SKY_EFFECTS = {
+    aurora: {
+      sky: ["#101942", "#244483", "#598BAF"], period: 36,
+      ribbons: ["#9779FF", "#51D4FB", "#64FFCC", "#B7FFE0"],
+    },
+    sunrise: {
+      sky: ["#83AFF0", "#FFC2AF", "#FFE59C"], period: 42,
+      x: 0.31, y: 0.70, radius: 0.115, disk: "#FFF9DC", hills: "#FFF2DD", dust: 26,
+    },
+    sunset: {
+      sky: ["#6556A8", "#F38080", "#FFC177"], period: 48,
+      x: 0.69, y: 0.73, radius: 0.14, disk: "#FFE395", hills: "#794C90", dust: 26,
+    },
+    moon: {
+      sky: ["#121843", "#354992", "#707ECD"], period: 32,
+      x: 0.72, y: 0.29, radius: 0.105, disk: "#FFF6D7",
+    },
+    sunshower: {
+      sky: ["#6BC2F7", "#F6D7A1", "#FFF1D7"], period: 30,
+      drops: 54, colors: ["#79AADB", "#FFF7D6", "#FFFFFF"], rainSpeed: 0.72,
+    },
+    rainbow: {
+      sky: ["#61C6F6", "#ADDEF8", "#FFF0CF"], period: 28, dust: 20,
+      bands: ["#FF8399", "#FFB26B", "#FFE782", "#8FE3AE", "#66D4F5", "#8996ED", "#BC99E7"],
+    },
+  };
   const WEATHER_KINDS = [
     "clear",
     "cloud",
@@ -15,6 +42,7 @@
     "thunder",
     "thunderstorm",
     "wind",
+    ...Object.keys(SKY_EFFECTS),
   ];
   // 外部合同曾使用 partly_cloudy / overcast；内部继续保留已发布的 cloud / cloudy，避免破坏现有 WE 配置。
   const WEATHER_KIND_ALIASES = {
@@ -292,6 +320,7 @@
     constants: {
       AUTO_WEATHER_DEFAULT_MIN,
       WEATHER_KINDS,
+      SKY_EFFECTS,
       WEATHER_KIND_ALIASES,
       DPR_LEVELS,
       DEFAULT_GLOBAL,

@@ -8,6 +8,7 @@
 
   const ctx = canvas.getContext("2d");
   const dom = ui.dom;
+  const { SKY_EFFECTS } = cfg.constants;
 
   // 场景背景配色：保持简单以便平滑过渡与性能稳定。
   const BACKGROUNDS = {
@@ -307,7 +308,7 @@
 
   function drawBackground(kind, isDay, alpha = 1) {
     const mode = isDay ? "day" : "night";
-    const colors = BACKGROUNDS[mode][kind] || BACKGROUNDS[mode].clear;
+    const colors = SKY_EFFECTS[kind]?.sky || BACKGROUNDS[mode][kind] || BACKGROUNDS[mode].clear;
     let gradient = backgroundGradientCache.get(colors);
     if (!gradient) {
       gradient = ctx.createLinearGradient(0, 0, 0, height);
@@ -481,7 +482,9 @@
     const kind = getActiveWeather();
     const isDay = isDaytime();
     const nextSettings = cfg.getWeatherConfig(kind);
-    if (!force && current && kind === activeKind && isDay === activeIsDay) {
+    // 固定天象跨昼夜时沿用在场的动画和粒子，仍记录实际时间供下一次切换使用。
+    if (!force && current && kind === activeKind && (isDay === activeIsDay || SKY_EFFECTS[kind])) {
+      activeIsDay = isDay;
       settings = nextSettings;
       current.configure?.(settings);
       return;
@@ -582,6 +585,7 @@
   }
 
   window.WeatherCommon = {
+    layers: {},
     ctx,
     utils: { TWO_PI, degToRad, rand, clamp, normalizeRotationDelta, tiltSine, visibleBounds, drawStrokes },
     registerWeather,

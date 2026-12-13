@@ -8,15 +8,15 @@
 		{
 			"aboutwallpaper" :
 			{
-				"index" : 36,
-				"order" : 136,
+				"index" : 42,
+				"order" : 142,
 				"text" : "ui_about_wallpaper",
 				"type" : "text"
 			},
 			"animate" : 
 			{
-				"index" : 20,
-				"order" : 120,
+				"index" : 26,
+				"order" : 126,
 				"text" : "ui_animate",
 				"type" : "bool",
 				"value" : true
@@ -185,11 +185,65 @@
 				"type" : "bool",
 				"value" : true
 			},
-			"clouddrift" : 
+			"autoweatheraurora" :
 			{
-				"condition" : "mode.value == \"cloud\" || mode.value == \"cloudy\" || mode.value == \"fog\" || mode.value == \"haze\" || mode.value == \"thunder\"",
+				"condition" : "autoweather.value == true",
+				"index" : 20,
+				"order" : 120,
+				"text" : "ui_auto_weather_aurora",
+				"type" : "bool",
+				"value" : true
+			},
+			"autoweathersunrise" :
+			{
+				"condition" : "autoweather.value == true",
+				"index" : 21,
+				"order" : 121,
+				"text" : "ui_auto_weather_sunrise",
+				"type" : "bool",
+				"value" : true
+			},
+			"autoweathersunset" :
+			{
+				"condition" : "autoweather.value == true",
+				"index" : 22,
+				"order" : 122,
+				"text" : "ui_auto_weather_sunset",
+				"type" : "bool",
+				"value" : true
+			},
+			"autoweathermoon" :
+			{
+				"condition" : "autoweather.value == true",
 				"index" : 23,
 				"order" : 123,
+				"text" : "ui_auto_weather_moon",
+				"type" : "bool",
+				"value" : true
+			},
+			"autoweathersunshower" :
+			{
+				"condition" : "autoweather.value == true",
+				"index" : 24,
+				"order" : 124,
+				"text" : "ui_auto_weather_sunshower",
+				"type" : "bool",
+				"value" : true
+			},
+			"autoweatherrainbow" :
+			{
+				"condition" : "autoweather.value == true",
+				"index" : 25,
+				"order" : 125,
+				"text" : "ui_auto_weather_rainbow",
+				"type" : "bool",
+				"value" : true
+			},
+			"clouddrift" :
+			{
+				"condition" : "mode.value == \"cloud\" || mode.value == \"cloudy\" || mode.value == \"fog\" || mode.value == \"haze\" || mode.value == \"thunder\"",
+				"index" : 29,
+				"order" : 129,
 				"text" : "ui_cloud_drift",
 				"type" : "bool",
 				"value" : true
@@ -197,7 +251,7 @@
 			"clouddriftdirection" : 
 			{
 				"condition" : "clouddrift.value == true && (mode.value == \"cloud\" || mode.value == \"cloudy\" || mode.value == \"fog\" || mode.value == \"haze\" || mode.value == \"thunder\")",
-				"index" : 24,
+				"index" : 30,
 				"options" : 
 				[
 					{
@@ -213,7 +267,7 @@
 						"value" : "random"
 					}
 				],
-				"order" : 124,
+				"order" : 130,
 				"text" : "ui_cloud_drift_direction",
 				"type" : "combo",
 				"value" : "random"
@@ -221,10 +275,10 @@
 			"clouddriftspeed" : 
 			{
 				"condition" : "clouddrift.value == true && (mode.value == \"cloud\" || mode.value == \"cloudy\" || mode.value == \"fog\" || mode.value == \"haze\" || mode.value == \"thunder\")",
-				"index" : 25,
+				"index" : 31,
 				"max" : 10,
 				"min" : 0,
-				"order" : 125,
+				"order" : 131,
 				"step" : 0.1,
 				"text" : "ui_cloud_drift_speed",
 				"type" : "slider",
@@ -232,7 +286,7 @@
 			},
 			"dprlevel" : 
 			{
-				"index" : 32,
+				"index" : 38,
 				"options" : 
 				[
 					{
@@ -264,7 +318,7 @@
 						"value" : "0.5"
 					}
 				],
-				"order" : 132,
+				"order" : 138,
 				"text" : "ui_dpr_level",
 				"type" : "combo",
 				"value" : "auto"
@@ -272,15 +326,15 @@
 			"flash" : 
 			{
 				"condition" : "mode.value == \"thunder\" || mode.value == \"thunderstorm\"",
-				"index" : 26,
-				"order" : 126,
+				"index" : 32,
+				"order" : 132,
 				"text" : "ui_flash",
 				"type" : "bool",
 				"value" : true
 			},
 			"fpslimit" : 
 			{
-				"index" : 31,
+				"index" : 37,
 				"options" : 
 				[
 					{
@@ -312,7 +366,7 @@
 						"value" : 144
 					}
 				],
-				"order" : 131,
+				"order" : 137,
 				"text" : "ui_fps_limit",
 				"type" : "combo",
 				"value" : 0
@@ -369,6 +423,30 @@
 					{
 						"label" : "ui_weather_wind",
 						"value" : "wind"
+					},
+					{
+						"label" : "ui_weather_aurora",
+						"value" : "aurora"
+					},
+					{
+						"label" : "ui_weather_sunrise",
+						"value" : "sunrise"
+					},
+					{
+						"label" : "ui_weather_sunset",
+						"value" : "sunset"
+					},
+					{
+						"label" : "ui_weather_moon",
+						"value" : "moon"
+					},
+					{
+						"label" : "ui_weather_sunshower",
+						"value" : "sunshower"
+					},
+					{
+						"label" : "ui_weather_rainbow",
+						"value" : "rainbow"
 					}
 				],
 				"order" : 100,
@@ -378,10 +456,10 @@
 			},
 			"particledensity" : 
 			{
-				"index" : 21,
+				"index" : 27,
 				"max" : 2,
 				"min" : 0,
-				"order" : 121,
+				"order" : 127,
 				"step" : 0.1,
 				"text" : "ui_particle_density",
 				"type" : "slider",
@@ -398,8 +476,8 @@
 			},
 			"resetstorage" : 
 			{
-				"index" : 35,
-				"order" : 135,
+				"index" : 41,
+				"order" : 141,
 				"text" : "ui_reset_storage",
 				"type" : "bool",
 				"value" : false
@@ -413,18 +491,18 @@
 			},
 			"showfps" : 
 			{
-				"index" : 34,
-				"order" : 134,
+				"index" : 40,
+				"order" : 140,
 				"text" : "ui_show_fps",
 				"type" : "bool",
 				"value" : false
 			},
 			"speed" : 
 			{
-				"index" : 22,
+				"index" : 28,
 				"max" : 5,
 				"min" : 0.25,
-				"order" : 122,
+				"order" : 128,
 				"step" : 0.05,
 				"text" : "ui_speed",
 				"type" : "slider",
@@ -432,8 +510,8 @@
 			},
 			"sunpos" : 
 			{
-				"condition" : "mode.value == \"clear\"",
-				"index" : 27,
+				"condition" : "mode.value == \"clear\" || mode.value == \"sunshower\"",
+				"index" : 33,
 				"options" : 
 				[
 					{
@@ -449,7 +527,7 @@
 						"value" : "right"
 					}
 				],
-				"order" : 127,
+				"order" : 133,
 				"text" : "ui_sun_pos",
 				"type" : "combo",
 				"value" : "right"
@@ -474,8 +552,8 @@
 			},
 			"tilt" : 
 			{
-				"index" : 28,
-				"order" : 128,
+				"index" : 34,
+				"order" : 134,
 				"text" : "ui_tilt",
 				"type" : "bool",
 				"value" : false
@@ -483,10 +561,10 @@
 			"tiltx" : 
 			{
 				"condition" : "tilt.value == true",
-				"index" : 29,
+				"index" : 35,
 				"max" : 2,
 				"min" : 0,
-				"order" : 129,
+				"order" : 135,
 				"step" : 0.05,
 				"text" : "ui_tilt_x",
 				"type" : "slider",
@@ -495,10 +573,10 @@
 			"tilty" : 
 			{
 				"condition" : "tilt.value == true",
-				"index" : 30,
+				"index" : 36,
 				"max" : 2,
 				"min" : 0,
-				"order" : 130,
+				"order" : 136,
 				"step" : 0.05,
 				"text" : "ui_tilt_y",
 				"type" : "slider",
@@ -526,10 +604,10 @@
 			},
 			"transitionms" : 
 			{
-				"index" : 33,
+				"index" : 39,
 				"max" : 4000,
 				"min" : 0,
-				"order" : 133,
+				"order" : 139,
 				"step" : 50,
 				"text" : "ui_transition_ms",
 				"type" : "slider",
@@ -557,6 +635,12 @@
 				"ui_auto_weather_thunder" : "Auto range - Thunder",
 				"ui_auto_weather_thunderstorm" : "Auto range - Thunderstorm",
 				"ui_auto_weather_wind" : "Auto range - Wind",
+				"ui_auto_weather_aurora" : "Auto range - Aurora",
+				"ui_auto_weather_sunrise" : "Auto range - Sunrise",
+				"ui_auto_weather_sunset" : "Auto range - Sunset",
+				"ui_auto_weather_moon" : "Auto range - Moon",
+				"ui_auto_weather_sunshower" : "Auto range - Sunshower",
+				"ui_auto_weather_rainbow" : "Auto range - Rainbow",
 				"ui_cloud_drift" : "Cloud drift (per weather)",
 				"ui_cloud_drift_direction" : "Cloud drift direction",
 				"ui_cloud_drift_speed" : "Cloud drift speed",
@@ -569,7 +653,7 @@
 				"ui_reset_storage" : "Clear local storage",
 				"ui_show_fps" : "Show FPS",
 				"ui_speed" : "Speed scale (per weather)",
-				"ui_sun_pos" : "Sun position (clear)",
+				"ui_sun_pos" : "Sun position",
 				"ui_sunrise_time" : "Sunrise time",
 				"ui_sunset_time" : "Sunset time",
 				"ui_tilt" : "Mouse tilt",
@@ -606,6 +690,12 @@
 				"ui_weather_thunder" : "Thunder",
 				"ui_weather_thunderstorm" : "Thunderstorm",
 				"ui_weather_wind" : "Wind",
+				"ui_weather_aurora" : "Aurora",
+				"ui_weather_sunrise" : "Sunrise",
+				"ui_weather_sunset" : "Sunset",
+				"ui_weather_moon" : "Moon",
+				"ui_weather_sunshower" : "Sunshower",
+				"ui_weather_rainbow" : "Rainbow",
 				"ui_sun_left" : "Top-left",
 				"ui_sun_center" : "Top-center",
 				"ui_sun_right" : "Top-right",
@@ -639,6 +729,12 @@
 				"ui_auto_weather_thunder" : "自动范围-雷",
 				"ui_auto_weather_thunderstorm" : "自动范围-雷暴",
 				"ui_auto_weather_wind" : "自动范围-风",
+				"ui_auto_weather_aurora" : "自动范围-极光",
+				"ui_auto_weather_sunrise" : "自动范围-日出",
+				"ui_auto_weather_sunset" : "自动范围-日落",
+				"ui_auto_weather_moon" : "自动范围-月亮",
+				"ui_auto_weather_sunshower" : "自动范围-太阳雨",
+				"ui_auto_weather_rainbow" : "自动范围-彩虹",
 				"ui_cloud_drift" : "云层移动（每个天气单独生效）",
 				"ui_cloud_drift_direction" : "云层移动方向",
 				"ui_cloud_drift_speed" : "云层移动速度",
@@ -651,7 +747,7 @@
 				"ui_reset_storage" : "清除本地存储（每点击一次就会清除网页的localStorage缓存）",
 				"ui_show_fps" : "显示 FPS（在右上角显示动画的渲染频率）",
 				"ui_speed" : "速度缩放（每个天气单独生效）",
-				"ui_sun_pos" : "太阳位置（晴）",
+				"ui_sun_pos" : "太阳位置",
 				"ui_sunrise_time" : "日出时间",
 				"ui_sunset_time" : "日落时间",
 				"ui_tilt" : "鼠标倾斜效果",
@@ -688,6 +784,12 @@
 				"ui_weather_thunder" : "雷",
 				"ui_weather_thunderstorm" : "雷暴",
 				"ui_weather_wind" : "风",
+				"ui_weather_aurora" : "极光",
+				"ui_weather_sunrise" : "日出",
+				"ui_weather_sunset" : "日落",
+				"ui_weather_moon" : "月亮",
+				"ui_weather_sunshower" : "太阳雨",
+				"ui_weather_rainbow" : "彩虹",
 				"ui_sun_left" : "左上角",
 				"ui_sun_center" : "上方中间",
 				"ui_sun_right" : "右上角",
@@ -721,6 +823,12 @@
 				"ui_auto_weather_thunder" : "自動範圍-雷",
 				"ui_auto_weather_thunderstorm" : "自動範圍-雷暴",
 				"ui_auto_weather_wind" : "自動範圍-風",
+				"ui_auto_weather_aurora" : "自動範圍-極光",
+				"ui_auto_weather_sunrise" : "自動範圍-日出",
+				"ui_auto_weather_sunset" : "自動範圍-日落",
+				"ui_auto_weather_moon" : "自動範圍-月亮",
+				"ui_auto_weather_sunshower" : "自動範圍-太陽雨",
+				"ui_auto_weather_rainbow" : "自動範圍-彩虹",
 				"ui_cloud_drift" : "雲層移動（每個天氣單獨生效）",
 				"ui_cloud_drift_direction" : "雲層移動方向",
 				"ui_cloud_drift_speed" : "雲層移動速度",
@@ -733,7 +841,7 @@
 				"ui_reset_storage" : "清除本地儲存",
 				"ui_show_fps" : "顯示 FPS",
 				"ui_speed" : "速度縮放（每個天氣單獨生效）",
-				"ui_sun_pos" : "太陽位置（晴）",
+				"ui_sun_pos" : "太陽位置",
 				"ui_sunrise_time" : "日出時間",
 				"ui_sunset_time" : "日落時間",
 				"ui_tilt" : "滑鼠傾斜效果",
@@ -770,6 +878,12 @@
 				"ui_weather_thunder" : "雷",
 				"ui_weather_thunderstorm" : "雷暴",
 				"ui_weather_wind" : "風",
+				"ui_weather_aurora" : "極光",
+				"ui_weather_sunrise" : "日出",
+				"ui_weather_sunset" : "日落",
+				"ui_weather_moon" : "月亮",
+				"ui_weather_sunshower" : "太陽雨",
+				"ui_weather_rainbow" : "彩虹",
 				"ui_sun_left" : "左上角",
 				"ui_sun_center" : "上方中間",
 				"ui_sun_right" : "右上角",
@@ -803,6 +917,12 @@
 				"ui_auto_weather_thunder" : "自動範囲 - 雷",
 				"ui_auto_weather_thunderstorm" : "自動範囲 - 雷雨",
 				"ui_auto_weather_wind" : "自動範囲 - 風",
+				"ui_auto_weather_aurora" : "自動範囲 - オーロラ",
+				"ui_auto_weather_sunrise" : "自動範囲 - 日の出",
+				"ui_auto_weather_sunset" : "自動範囲 - 日の入り",
+				"ui_auto_weather_moon" : "自動範囲 - 月",
+				"ui_auto_weather_sunshower" : "自動範囲 - 天気雨",
+				"ui_auto_weather_rainbow" : "自動範囲 - 虹",
 				"ui_cloud_drift" : "雲の移動（天気ごと）",
 				"ui_cloud_drift_direction" : "雲の移動方向",
 				"ui_cloud_drift_speed" : "雲の移動速度",
@@ -815,7 +935,7 @@
 				"ui_reset_storage" : "ローカルストレージをクリア",
 				"ui_show_fps" : "FPS を表示",
 				"ui_speed" : "速度スケール（天気ごと）",
-				"ui_sun_pos" : "太陽の位置（晴れ）",
+				"ui_sun_pos" : "太陽の位置",
 				"ui_sunrise_time" : "日の出時刻",
 				"ui_sunset_time" : "日の入り時刻",
 				"ui_tilt" : "マウス傾き効果",
@@ -852,6 +972,12 @@
 				"ui_weather_thunder" : "雷",
 				"ui_weather_thunderstorm" : "雷雨",
 				"ui_weather_wind" : "風",
+				"ui_weather_aurora" : "オーロラ",
+				"ui_weather_sunrise" : "日の出",
+				"ui_weather_sunset" : "日の入り",
+				"ui_weather_moon" : "月",
+				"ui_weather_sunshower" : "天気雨",
+				"ui_weather_rainbow" : "虹",
 				"ui_sun_left" : "左上",
 				"ui_sun_center" : "上中央",
 				"ui_sun_right" : "右上",
@@ -885,6 +1011,12 @@
 				"ui_auto_weather_thunder" : "자동 범위-천둥",
 				"ui_auto_weather_thunderstorm" : "자동 범위-뇌우",
 				"ui_auto_weather_wind" : "자동 범위-바람",
+				"ui_auto_weather_aurora" : "자동 범위-오로라",
+				"ui_auto_weather_sunrise" : "자동 범위-일출",
+				"ui_auto_weather_sunset" : "자동 범위-일몰",
+				"ui_auto_weather_moon" : "자동 범위-달",
+				"ui_auto_weather_sunshower" : "자동 범위-여우비",
+				"ui_auto_weather_rainbow" : "자동 범위-무지개",
 				"ui_cloud_drift" : "구름 이동(날씨별)",
 				"ui_cloud_drift_direction" : "구름 이동 방향",
 				"ui_cloud_drift_speed" : "구름 이동 속도",
@@ -897,7 +1029,7 @@
 				"ui_reset_storage" : "로컬 저장소 초기화",
 				"ui_show_fps" : "FPS 표시",
 				"ui_speed" : "속도 배율(날씨별)",
-				"ui_sun_pos" : "태양 위치(맑음)",
+				"ui_sun_pos" : "태양 위치",
 				"ui_sunrise_time" : "일출 시간",
 				"ui_sunset_time" : "일몰 시간",
 				"ui_tilt" : "마우스 기울기",
@@ -934,6 +1066,12 @@
 				"ui_weather_thunder" : "천둥",
 				"ui_weather_thunderstorm" : "뇌우",
 				"ui_weather_wind" : "바람",
+				"ui_weather_aurora" : "오로라",
+				"ui_weather_sunrise" : "일출",
+				"ui_weather_sunset" : "일몰",
+				"ui_weather_moon" : "달",
+				"ui_weather_sunshower" : "여우비",
+				"ui_weather_rainbow" : "무지개",
 				"ui_sun_left" : "왼쪽 위",
 				"ui_sun_center" : "위쪽 중앙",
 				"ui_sun_right" : "오른쪽 위",
@@ -967,6 +1105,12 @@
 				"ui_auto_weather_thunder" : "Plage auto - Tonnerre",
 				"ui_auto_weather_thunderstorm" : "Plage auto - Orage",
 				"ui_auto_weather_wind" : "Plage auto - Vent",
+				"ui_auto_weather_aurora" : "Plage auto - Aurore polaire",
+				"ui_auto_weather_sunrise" : "Plage auto - Lever du soleil",
+				"ui_auto_weather_sunset" : "Plage auto - Coucher du soleil",
+				"ui_auto_weather_moon" : "Plage auto - Lune",
+				"ui_auto_weather_sunshower" : "Plage auto - Pluie ensoleillée",
+				"ui_auto_weather_rainbow" : "Plage auto - Arc-en-ciel",
 				"ui_cloud_drift" : "Dérive des nuages (par météo)",
 				"ui_cloud_drift_direction" : "Direction de dérive des nuages",
 				"ui_cloud_drift_speed" : "Vitesse de dérive des nuages",
@@ -979,7 +1123,7 @@
 				"ui_reset_storage" : "Effacer le stockage local",
 				"ui_show_fps" : "Afficher les FPS",
 				"ui_speed" : "Vitesse (par météo)",
-				"ui_sun_pos" : "Position du soleil (clair)",
+				"ui_sun_pos" : "Position du soleil",
 				"ui_sunrise_time" : "Heure du lever",
 				"ui_sunset_time" : "Heure du coucher",
 				"ui_tilt" : "Inclinaison de la souris",
@@ -1016,6 +1160,12 @@
 				"ui_weather_thunder" : "Tonnerre",
 				"ui_weather_thunderstorm" : "Orage",
 				"ui_weather_wind" : "Vent",
+				"ui_weather_aurora" : "Aurore polaire",
+				"ui_weather_sunrise" : "Lever du soleil",
+				"ui_weather_sunset" : "Coucher du soleil",
+				"ui_weather_moon" : "Lune",
+				"ui_weather_sunshower" : "Pluie ensoleillée",
+				"ui_weather_rainbow" : "Arc-en-ciel",
 				"ui_sun_left" : "Haut gauche",
 				"ui_sun_center" : "Haut centre",
 				"ui_sun_right" : "Haut droite",
@@ -1049,6 +1199,12 @@
 				"ui_auto_weather_thunder" : "Auto-Bereich - Donner",
 				"ui_auto_weather_thunderstorm" : "Auto-Bereich - Gewitter",
 				"ui_auto_weather_wind" : "Auto-Bereich - Wind",
+				"ui_auto_weather_aurora" : "Auto-Bereich - Polarlicht",
+				"ui_auto_weather_sunrise" : "Auto-Bereich - Sonnenaufgang",
+				"ui_auto_weather_sunset" : "Auto-Bereich - Sonnenuntergang",
+				"ui_auto_weather_moon" : "Auto-Bereich - Mond",
+				"ui_auto_weather_sunshower" : "Auto-Bereich - Sonnenregen",
+				"ui_auto_weather_rainbow" : "Auto-Bereich - Regenbogen",
 				"ui_cloud_drift" : "Wolkenbewegung (pro Wetter)",
 				"ui_cloud_drift_direction" : "Richtung der Wolkenbewegung",
 				"ui_cloud_drift_speed" : "Geschwindigkeit der Wolkenbewegung",
@@ -1061,7 +1217,7 @@
 				"ui_reset_storage" : "Lokalen Speicher löschen",
 				"ui_show_fps" : "FPS anzeigen",
 				"ui_speed" : "Geschwindigkeit (pro Wetter)",
-				"ui_sun_pos" : "Sonnenposition (klar)",
+				"ui_sun_pos" : "Sonnenposition",
 				"ui_sunrise_time" : "Sonnenaufgang",
 				"ui_sunset_time" : "Sonnenuntergang",
 				"ui_tilt" : "Mausneigung",
@@ -1098,6 +1254,12 @@
 				"ui_weather_thunder" : "Donner",
 				"ui_weather_thunderstorm" : "Gewitter",
 				"ui_weather_wind" : "Wind",
+				"ui_weather_aurora" : "Polarlicht",
+				"ui_weather_sunrise" : "Sonnenaufgang",
+				"ui_weather_sunset" : "Sonnenuntergang",
+				"ui_weather_moon" : "Mond",
+				"ui_weather_sunshower" : "Sonnenregen",
+				"ui_weather_rainbow" : "Regenbogen",
 				"ui_sun_left" : "Oben links",
 				"ui_sun_center" : "Oben Mitte",
 				"ui_sun_right" : "Oben rechts",
@@ -1131,6 +1293,12 @@
 				"ui_auto_weather_thunder" : "Rango auto - Trueno",
 				"ui_auto_weather_thunderstorm" : "Rango auto - Tormenta",
 				"ui_auto_weather_wind" : "Rango auto - Viento",
+				"ui_auto_weather_aurora" : "Rango auto - Aurora polar",
+				"ui_auto_weather_sunrise" : "Rango auto - Amanecer",
+				"ui_auto_weather_sunset" : "Rango auto - Atardecer",
+				"ui_auto_weather_moon" : "Rango auto - Luna",
+				"ui_auto_weather_sunshower" : "Rango auto - Lluvia con sol",
+				"ui_auto_weather_rainbow" : "Rango auto - Arcoíris",
 				"ui_cloud_drift" : "Desplazamiento de nubes (por clima)",
 				"ui_cloud_drift_direction" : "Dirección del desplazamiento de nubes",
 				"ui_cloud_drift_speed" : "Velocidad del desplazamiento de nubes",
@@ -1143,7 +1311,7 @@
 				"ui_reset_storage" : "Borrar almacenamiento local",
 				"ui_show_fps" : "Mostrar FPS",
 				"ui_speed" : "Escala de velocidad (por clima)",
-				"ui_sun_pos" : "Posición del sol (despejado)",
+				"ui_sun_pos" : "Posición del sol",
 				"ui_sunrise_time" : "Hora del amanecer",
 				"ui_sunset_time" : "Hora del atardecer",
 				"ui_tilt" : "Inclinación del ratón",
@@ -1180,6 +1348,12 @@
 				"ui_weather_thunder" : "Trueno",
 				"ui_weather_thunderstorm" : "Tormenta",
 				"ui_weather_wind" : "Viento",
+				"ui_weather_aurora" : "Aurora polar",
+				"ui_weather_sunrise" : "Amanecer",
+				"ui_weather_sunset" : "Atardecer",
+				"ui_weather_moon" : "Luna",
+				"ui_weather_sunshower" : "Lluvia con sol",
+				"ui_weather_rainbow" : "Arcoíris",
 				"ui_sun_left" : "Arriba izquierda",
 				"ui_sun_center" : "Arriba centro",
 				"ui_sun_right" : "Arriba derecha",
@@ -1213,6 +1387,12 @@
 				"ui_auto_weather_thunder" : "Авто диапазон - Гром",
 				"ui_auto_weather_thunderstorm" : "Авто диапазон - Гроза",
 				"ui_auto_weather_wind" : "Авто диапазон - Ветер",
+				"ui_auto_weather_aurora" : "Авто диапазон - Полярное сияние",
+				"ui_auto_weather_sunrise" : "Авто диапазон - Восход",
+				"ui_auto_weather_sunset" : "Авто диапазон - Закат",
+				"ui_auto_weather_moon" : "Авто диапазон - Луна",
+				"ui_auto_weather_sunshower" : "Авто диапазон - Грибной дождь",
+				"ui_auto_weather_rainbow" : "Авто диапазон - Радуга",
 				"ui_cloud_drift" : "Движение облаков (по погоде)",
 				"ui_cloud_drift_direction" : "Направление движения облаков",
 				"ui_cloud_drift_speed" : "Скорость движения облаков",
@@ -1225,7 +1405,7 @@
 				"ui_reset_storage" : "Очистить локальное хранилище",
 				"ui_show_fps" : "Показывать FPS",
 				"ui_speed" : "Масштаб скорости (по погоде)",
-				"ui_sun_pos" : "Позиция солнца (ясно)",
+				"ui_sun_pos" : "Положение солнца",
 				"ui_sunrise_time" : "Время восхода",
 				"ui_sunset_time" : "Время заката",
 				"ui_tilt" : "Наклон мыши",
@@ -1262,6 +1442,12 @@
 				"ui_weather_thunder" : "Гром",
 				"ui_weather_thunderstorm" : "Гроза",
 				"ui_weather_wind" : "Ветер",
+				"ui_weather_aurora" : "Полярное сияние",
+				"ui_weather_sunrise" : "Восход",
+				"ui_weather_sunset" : "Закат",
+				"ui_weather_moon" : "Луна",
+				"ui_weather_sunshower" : "Грибной дождь",
+				"ui_weather_rainbow" : "Радуга",
 				"ui_sun_left" : "Сверху слева",
 				"ui_sun_center" : "Сверху по центру",
 				"ui_sun_right" : "Сверху справа",
