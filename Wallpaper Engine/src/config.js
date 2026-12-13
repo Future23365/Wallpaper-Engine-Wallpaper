@@ -26,7 +26,13 @@
     },
     rainbow: {
       sky: ["#61C6F6", "#ADDEF8", "#FFF0CF"], period: 28, dust: 20,
-      bands: ["#FF8399", "#FFB26B", "#FFE782", "#8FE3AE", "#66D4F5", "#8996ED", "#BC99E7"],
+      // 虹宽占半径的比例。光谱由内向外排列，两侧预留透明过渡。
+      widthRatio: 0.34, opacity: 0.51, pulse: 0.025,
+      spectrum: [
+        [0, "#DCC2FA00"], [0.18, "#DCC2FA"], [0.28, "#AABCF6"],
+        [0.39, "#A5E4FC"], [0.51, "#ACEBD0"], [0.63, "#FFF2B3"],
+        [0.73, "#FFD2A4"], [0.82, "#FFADBD"], [1, "#FFADBD00"],
+      ],
     },
   };
   // 新场景的 sky 为默认配色；只有指定 nightSky 的场景才在夜间换色。
@@ -58,6 +64,14 @@
     },
     galaxy: {
       sky: ["#080D28", "#192657", "#504684"], period: 96, count: 1500,
+      // 由外至内的四层亮云和中央暗带。宽度和偏移以屏幕短边为单位。
+      clouds: [
+        { color: "#657CFF", spread: 1.60, offset: -0.035, opacity: 0.16 },
+        { color: "#9987FF", spread: 1.26, offset: 0.035, opacity: 0.19 },
+        { color: "#BA8CFF", spread: 0.92, offset: -0.035, opacity: 0.21 },
+        { color: "#FFABD7", spread: 0.58, offset: 0.035, opacity: 0.24 },
+        { color: "#172457", halfWidth: 0.018, offset: 0.012, opacity: 0.52 },
+      ],
       tilt: -0.42, colors: ["#B4D8FF", "#F6EDFF", "#FFDEB1", "#FFFFFF"],
     },
   };

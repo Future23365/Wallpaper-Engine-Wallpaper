@@ -6,14 +6,11 @@
   // 星带沿局部 X 轴铺开。宽度起伏和中央尘埃暗带共用同一条脊线。
   const ridge = t => 0.037 * Math.sin(t * 7) - 0.018 * Math.cos(t * 13);
   const spread = t => 0.105 + 0.125 * Math.exp(-14 * t * t) + 0.025 * Math.sin(15 * t);
-  const palette = ["#657CFF", "#9987FF", "#BA8CFF", "#FFABD7", "#FFE1C0"];
+  const phaseCount = 16;
+  const segments = 26;
 
-  function addStar(path, x, y, r, flare) {
-    if (!flare) {
-      path.moveTo(x + r, y);
-      path.arc(x, y, r, 0, TWO_PI);
-      return;
-    }
+  function createFlare(x, y, r) {
+    const path = new Path2D();
     // 四角星的长轴与短轴使用不同长度，点缀星带中较亮的星体。
     path.moveTo(x, y - 3.2 * r);
     path.lineTo(x + 0.55 * r, y - 0.55 * r);
@@ -24,6 +21,7 @@
     path.lineTo(x - 2.4 * r, y);
     path.lineTo(x - 0.55 * r, y - 0.55 * r);
     path.closePath();
+    return path;
   }
 
   class Galaxy {
@@ -35,7 +33,7 @@
       this.count = -1;
       this.points = [];
       this.clouds = [];
-      this.buildClouds();
+      this.buildClouds(w);
       const core = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
       core.addColorStop(0, "#FFF1C9CE");
       core.addColorStop(0.24, "#FFABE080");
@@ -48,27 +46,40 @@
       this.tail = tail;
     }
 
-    buildClouds() {
-      // 带状多边形仅在建立场景时构造；半透明叠色形成有棱角的星云层次。
-      const unit = this.unit;
-      for (let layer = 0; layer < 10; layer++) {
-        const dust = layer >= 8;
-        const path = new Path2D();
-        const half = dust ? 0.014 : (1.65 - layer * 0.17);
-        const shift = dust ? 0.012 : (layer % 2 ? 1 : -1) * 0.035;
-        for (const side of [-1, 1]) {
-          for (let i = 0; i <= 26; i++) {
-            const t = side * (1 - i / 13);
-            const extent = dust ? half * rand(0.25, 1.4) : half * spread(t) * rand(0.53, 1.18);
-            const y = ridge(t) + shift + side * extent + rand(-0.012, 0.012);
-            path.lineTo(t * this.span, y * unit);
+    buildClouds(width) {
+      // 逐段缓存凸四边形，避免整条凹多边形的光栅化开销。共用相邻端点，
+      // 旋转和缩放时仍由主画布按实际分辨率绘制，无需放大低分辨率纹理。
+      const scale = width > 0 ? ctx.canvas.width / width || 1 : 1;
+      for (const layer of style.clouds) {
+        const dust = layer.halfWidth !== undefined;
+        const min = dust ? 0.25 : 0.53;
+        const max = dust ? 1.4 : 1.18;
+        // 相邻半透明边缘的抗锯齿覆盖率相乘，轻微重叠以减弱接缝。
+        const overlap = layer.opacity / (6 * scale);
+        const paths = [];
+        let lastX, lastTop, lastBottom;
+        for (let i = 0; i <= segments; i++) {
+          const t = 2 * i / segments - 1;
+          const x = t * this.span;
+          const center = ridge(t) + layer.offset;
+          const half = dust ? layer.halfWidth : layer.spread * spread(t);
+          // 保证上下边不交叉，尤其是细窄的暗带。
+          const top = (center - Math.max(0.002, half * rand(min, max) + rand(-0.012, 0.012))) * this.unit;
+          const bottom = (center + Math.max(0.002, half * rand(min, max) + rand(-0.012, 0.012))) * this.unit;
+          if (i > 0) {
+            const path = new Path2D();
+            path.moveTo(lastX - overlap, lastTop);
+            path.lineTo(x, top);
+            path.lineTo(x, bottom);
+            path.lineTo(lastX - overlap, lastBottom);
+            path.closePath();
+            paths.push(path);
           }
+          lastX = x;
+          lastTop = top;
+          lastBottom = bottom;
         }
-        path.closePath();
-        this.clouds.push({
-          path, color: dust ? "#172457" : palette[Math.floor(layer / 2)],
-          opacity: dust ? 0.33 : 0.085 + layer * 0.007,
-        });
+        this.clouds.push({ layer, paths });
       }
     }
 
@@ -76,22 +87,20 @@
       const count = Math.round(style.count * utils.clamp(settings.density, 0, 2));
       if (count === this.count) return;
       this.count = count;
-      // 亮度相近的星点按相位合并，避免每帧逐颗构建上千条路径。
-      this.groups = Array.from({ length: 16 }, () => new Path2D());
+      // 同一相位的星点散布在整幅画面。合并成大路径后，旋转时的光栅化
+      // 范围过大。仅缓存坐标和四角星路径，降低密度时保留供下次复用。
       const unit = this.unit;
-      for (let i = 0; i < count; i++) {
-        if (i === this.points.length) {
-          const t = rand(-1, 1);
-          const field = i % 5 === 0;
-          const y = field ? rand(-this.span, this.span)
-            : unit * (ridge(t) + spread(t) * (rand(-1, 1) + rand(-1, 1)) * 0.7);
-          const flare = i % 43 === 0;
-          const r = flare ? unit * rand(0.0021, 0.0038)
-            : Math.max(0.48, unit * rand(0.00045, field ? 0.0023 : 0.00155));
-          this.points.push({ x: t * this.span, y, r, flare });
-        }
-        const point = this.points[i];
-        addStar(this.groups[i % 16], point.x, point.y, point.r, point.flare);
+      for (let i = this.points.length; i < count; i++) {
+        const t = rand(-1, 1);
+        const field = i % 5 === 0;
+        const y = field ? rand(-this.span, this.span)
+          : unit * (ridge(t) + spread(t) * (rand(-1, 1) + rand(-1, 1)) * 0.7);
+        const flare = i % 43 === 0;
+        const r = flare ? unit * rand(0.0021, 0.0038)
+          : Math.max(0.48, unit * rand(0.00045, field ? 0.0023 : 0.00155));
+        const x = t * this.span;
+        this.points.push({ x, y, r, flare: flare ? createFlare(x, y, r) : null,
+          margin: (flare ? 3.2 * r : r) + 2 });
       }
     }
 
@@ -105,10 +114,13 @@
       const fade = getFadeAlpha();
       const unit = this.unit;
       ctx.save();
-      ctx.translate(width * 0.5, height * 0.5 + unit * 0.012 * Math.sin(degToRad(rotation3D)));
-      ctx.rotate(this.angle + Math.sin(phase) * 0.105 + degToRad(rotation2D) * 0.19);
+      const offsetY = unit * 0.012 * Math.sin(degToRad(rotation3D));
+      const angle = this.angle + Math.sin(phase) * 0.105 + degToRad(rotation2D) * 0.19;
+      ctx.translate(width * 0.5, height * 0.5 + offsetY);
+      ctx.rotate(angle);
       for (let i = 0; i < this.clouds.length; i++) {
-        if (i === 8) {
+        const { layer, paths } = this.clouds[i];
+        if (layer.halfWidth !== undefined) {
           ctx.save();
           ctx.translate(this.span * 0.105, 0);
           ctx.scale(this.span * 0.53, unit * 0.31);
@@ -117,19 +129,33 @@
           ctx.fillRect(-1, -1, 2, 2);
           ctx.restore();
         }
-        const cloud = this.clouds[i];
         ctx.save();
-        ctx.translate(0, unit * 0.014 * Math.sin(phase * 2 + i));
-        ctx.globalAlpha = fade * cloud.opacity;
-        ctx.fillStyle = cloud.color;
-        ctx.fill(cloud.path);
+        ctx.translate(0, unit * 0.014 * Math.sin(phase * 2 + i * 2));
+        ctx.globalAlpha = fade * layer.opacity;
+        ctx.fillStyle = layer.color;
+        for (const path of paths) ctx.fill(path);
         ctx.restore();
       }
       if (this.count) {
-        for (let i = 0; i < this.groups.length; i++) {
+        const cos = Math.cos(angle), sin = Math.sin(angle);
+        for (let i = 0; i < phaseCount; i++) {
           ctx.globalAlpha = fade * (0.62 + 0.31 * Math.sin(phase * (15 + i) + i * 2.4));
           ctx.fillStyle = style.colors[i % style.colors.length];
-          ctx.fill(this.groups[i]);
+          // 保持原先的闪烁分组和叠色顺序，每组只设置一次颜色与透明度。
+          for (let j = i; j < this.count; j += phaseCount) {
+            // 用与画布一致的变换剔除视口外的星星，边界保留四角星的长轴。
+            const star = this.points[j];
+            if (Math.abs(star.x * cos - star.y * sin) > width * 0.5 + star.margin ||
+                Math.abs(star.x * sin + star.y * cos + offsetY) > height * 0.5 + star.margin) continue;
+            if (star.flare) {
+              ctx.fill(star.flare);
+            } else {
+              // 普通星点直接画圆，避免为每颗星保留和提交独立 Path2D。
+              ctx.beginPath();
+              ctx.arc(star.x, star.y, star.r, 0, TWO_PI);
+              ctx.fill();
+            }
+          }
         }
       }
       ctx.restore();

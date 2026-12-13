@@ -86,21 +86,29 @@
     disk(x + r * 0.35, y + r * 0.42, r * 0.14);
   }
 
-  function drawRainbow(w, h, unit, phase, dx, dy, fade, bands) {
-    // 竖屏收窄横轴，弧线两端始终延伸到视口下方。
-    const radius = h * 0.84;
-    const radiusX = Math.min(radius, w * 0.56);
-    const x = w * (radiusX < radius ? 0.5 : 0.57) + dx;
-    const y = h * 1.06 + dy + unit * 0.012 * Math.sin(phase);
-    const thickness = unit * 0.023;
-    ctx.lineWidth = thickness + 0.4;
-    ctx.globalAlpha = fade * (0.66 + 0.08 * Math.sin(phase));
-    for (let i = 0; i < bands.length; i++) {
-      ctx.strokeStyle = bands[i];
-      ctx.beginPath();
-      ctx.ellipse(x, y, radiusX - i * thickness, radius - i * thickness, 0, Math.PI, TWO_PI);
-      ctx.stroke();
-    }
+  // 只在场景初始化时生成半圆光谱。柔和的渐变可复用固定尺寸纹理，
+  // 无需按屏幕分辨率分配缓冲区，也不会在主画布上遮掉正在淡出的场景。
+  function createRainbow(style) {
+    const texture = document.createElement("canvas");
+    const r = 512;
+    texture.width = 2 * r;
+    texture.height = r;
+    const brush = texture.getContext("2d");
+    const spectrum = brush.createRadialGradient(r, r, r * (1 - style.widthRatio), r, r, r);
+    for (const [offset, color] of style.spectrum) spectrum.addColorStop(offset, color);
+    brush.fillStyle = spectrum;
+    brush.fillRect(0, 0, texture.width, r);
+
+    // 越靠近云层，光谱越淡。
+    const mist = brush.createLinearGradient(0, 0, 0, r);
+    mist.addColorStop(0.32, "#FFFFFF");
+    mist.addColorStop(0.55, "#FFFFFFBF");
+    mist.addColorStop(0.78, "#FFFFFF38");
+    mist.addColorStop(0.96, "#FFFFFF00");
+    brush.globalCompositeOperation = "destination-in";
+    brush.fillStyle = mist;
+    brush.fillRect(0, 0, texture.width, r);
+    return texture;
   }
 
   // 稀疏的亮点沿各自的轨迹升降，密度调节时复用池中的旧粒子。
@@ -116,6 +124,7 @@
       this.period = this.style.period * 1000;
       this.unit = Math.min(sizes[0], sizes[1]);
       if (this.style.dust) this.motes = new WeatherParticles(this.style.dust, createMote);
+      if (kind === "rainbow") this.rainbow = createRainbow(this.style);
       if (kind === "moon" || kind === "aurora") this.stars = layers.stars(sizes);
       if (kind === "aurora") this.aurora = new Aurora(sizes[1], this.style.ribbons);
       if (kind === "sunrise" || kind === "sunset" || kind === "sunshower") this.sun = layers.sun(sizes);
@@ -170,10 +179,15 @@
           drawBanks(w, h, phase, dx, "#FFFFFF", fade, false);
           this.rain.draw();
           break;
-        case "rainbow":
-          drawRainbow(w, h, unit, phase, dx, dy, fade, style.bands);
+        case "rainbow": {
+          const ry = h * 0.9;
+          const rx = Math.min(ry, w * 0.56);
+          const x = w * (rx < ry ? 0.5 : 0.57) + dx;
+          ctx.globalAlpha = fade * (style.opacity + style.pulse * Math.sin(phase));
+          ctx.drawImage(this.rainbow, x - rx, h * 1.06 + dy - ry, 2 * rx, ry);
           drawBanks(w, h, phase, dx, "#FFFFFF", fade * 1.6, false);
           break;
+        }
       }
       if (this.motes) {
         ctx.fillStyle = "#FFFFFF";
