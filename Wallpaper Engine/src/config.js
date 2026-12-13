@@ -74,6 +74,19 @@
       ],
       tilt: -0.42, colors: ["#B4D8FF", "#F6EDFF", "#FFDEB1", "#FFFFFF"],
     },
+    // period 为循环秒数，尺寸相对短边，top/foot 相对高度，wind 为每秒横移的屏宽比例。
+    tornado: {
+      sky: ["#354763", "#869FB2", "#E0D9C2"], nightSky: ["#10182F", "#344669", "#787599"],
+      count: 144, period: 18, sections: 16, top: 0.15, foot: 0.91, radius: 0.33,
+      day: { cloud: "#30445E", core: "#435771", shade: "#213552", light: "#CDDDE2", dust: "#847B70" },
+      night: { cloud: "#111931", core: "#202B4B", shade: "#080F22", light: "#96A7D0", dust: "#534E69" },
+    },
+    sandstorm: {
+      sky: ["#B76C40", "#F6BE72", "#FFDF9D"], nightSky: ["#281E37", "#764557", "#CE8254"],
+      count: 264, period: 16, diskRadius: 0.079, wind: 0.32,
+      day: { disk: "#FFF0AE", glow: "#FFDB85", sand: "#CC7031", shade: "#854329", light: "#FFE1A5" },
+      night: { disk: "#F1C58F", glow: "#DF956A", sand: "#994E3C", shade: "#392438", light: "#F2AA76" },
+    },
   };
   const SCENE_STYLES = { ...SKY_EFFECTS, ...EXTRA_EFFECTS };
   const WEATHER_KINDS = [

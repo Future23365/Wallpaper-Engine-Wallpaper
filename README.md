@@ -8,7 +8,7 @@
 
 ## 功能概览
 
-- 共 25 种场景，支持晴、多云、阴、雾、霾、雨、雨夹雪、雪、冰雹、雷、雷暴、风、极光、日出、日落、月亮、太阳雨、彩虹、日食、樱花、萤火虫、枫叶、涟漪、行星和银河。
+- 共 27 种场景，支持晴、多云、阴、雾、霾、雨、雨夹雪、雪、冰雹、雷、雷暴、风、极光、日出、日落、月亮、太阳雨、彩虹、日食、樱花、萤火虫、枫叶、涟漪、行星、银河、龙卷风和沙尘暴。
 - 支持白天/夜晚、自动昼夜、随机昼夜与自动天气切换。
 - 支持粒子密度、动画速度、云层漂移、闪电、鼠标倾斜、FPS、DPR 等参数配置。
 - 纯静态资源运行，无需构建，适合导入 Wallpaper Engine。
@@ -32,6 +32,13 @@
 | 银河 | `galaxy` | 缓慢转动的蓝紫色星带、星云、闪烁星群和流星 | 星点、流星 |
 
 例如打开 `index.html?debug=1&mode=sunrise` 即可预览。日出、日落是两个可单独选择的动画，自动昼夜中的日出时间和日落时间仍只决定白天和晚上的分界。
+
+### 龙卷风与沙尘暴
+
+- 龙卷风（`tornado`）由低垂的云层、旋转的漏斗云和地面扬尘组成。粒子密度控制绕漏斗上升的碎屑数量。
+- 沙尘暴（`sandstorm`）由阵风推动多层沙墙，白天可见朦胧的太阳，夜晚可见暖色月亮。粒子密度控制近处和远处的沙粒数量。
+
+两种天气都支持昼夜切换、动画速度和鼠标倾斜。密度设为 0 时仍保留主体动画。用 `index.html?mode=tornado&time=day` 或 `index.html?mode=sandstorm&time=night` 可直接预览。
 
 ### 四季与水面
 
@@ -109,7 +116,7 @@ http://localhost:8080/Wallpaper%20Engine/?mode=rain&time=night&debug=1
 
 | WE 字段名 | 类型 | 建议范围/枚举 | 默认值 | 说明 | Config 字段 |
 | --- | --- | --- | --- | --- | --- |
-| `mode` | 选项 | `clear` / `cloud(partly_cloudy)` / `cloudy(overcast)` / `fog` / `haze` / `rain` / `sleet` / `snow` / `hail` / `thunder` / `thunderstorm` / `wind` / `aurora` / `sunrise` / `sunset` / `moon` / `sunshower` / `rainbow` / `eclipse` / `sakura` / `firefly` / `maple` / `ripple` / `planet` / `galaxy` | `clear` | 天气模式；括号内为外部 API 兼容别名 | `weather` |
+| `mode` | 选项 | `clear` / `cloud(partly_cloudy)` / `cloudy(overcast)` / `fog` / `haze` / `rain` / `sleet` / `snow` / `hail` / `thunder` / `thunderstorm` / `wind` / `aurora` / `sunrise` / `sunset` / `moon` / `sunshower` / `rainbow` / `eclipse` / `sakura` / `firefly` / `maple` / `ripple` / `planet` / `galaxy` / `tornado` / `sandstorm` | `clear` | 天气模式；括号内为外部 API 兼容别名 | `weather` |
 | `timeofday` | 选项 | `day` / `night` | `day` | 昼夜模式 | `time` |
 | `autotime` | 开关 | `true` / `false` | `false` | 自动昼夜切换，使用日出/日落时间 | `autoTime` |
 | `randomtime` | 开关 | `true` / `false` | `false` | 自动切换天气时随机切换昼夜 | `randomTime` |
@@ -143,6 +150,8 @@ http://localhost:8080/Wallpaper%20Engine/?mode=rain&time=night&debug=1
 | `autoweatherripple` | 开关 | `true` / `false` | `true` | 自动切换范围（涟漪） | `autoWeatherRange` |
 | `autoweatherplanet` | 开关 | `true` / `false` | `true` | 自动切换范围（行星） | `autoWeatherRange` |
 | `autoweathergalaxy` | 开关 | `true` / `false` | `true` | 自动切换范围（银河） | `autoWeatherRange` |
+| `autoweathertornado` | 开关 | `true` / `false` | `true` | 自动切换范围（龙卷风） | `autoWeatherRange` |
+| `autoweathersandstorm` | 开关 | `true` / `false` | `true` | 自动切换范围（沙尘暴） | `autoWeatherRange` |
 | `animate` | 开关 | `true` / `false` | `true` | 当前天气动画开关 | `perWeather.<weather>.animate` |
 | `particledensity` | 滑块 | `0 ~ 2` | `1` | 当前天气粒子密度 | `perWeather.<weather>.density` |
 | `speed` | 滑块 | `0.25 ~ 5` | `1` | 当前天气速度缩放 | `perWeather.<weather>.speed` |
@@ -205,7 +214,7 @@ URL 参数主要用于浏览器预览和调试：
 
 | 参数 | 说明 |
 | --- | --- |
-| `mode` | 天气模式，支持 `clear` / `cloud` / `cloudy` / `fog` / `haze` / `rain` / `sleet` / `snow` / `hail` / `thunder` / `thunderstorm` / `wind` / `aurora` / `sunrise` / `sunset` / `moon` / `sunshower` / `rainbow` / `eclipse` / `sakura` / `firefly` / `maple` / `ripple` / `planet` / `galaxy`，也兼容 `partly_cloudy` / `overcast` |
+| `mode` | 天气模式，支持 `clear` / `cloud` / `cloudy` / `fog` / `haze` / `rain` / `sleet` / `snow` / `hail` / `thunder` / `thunderstorm` / `wind` / `aurora` / `sunrise` / `sunset` / `moon` / `sunshower` / `rainbow` / `eclipse` / `sakura` / `firefly` / `maple` / `ripple` / `planet` / `galaxy` / `tornado` / `sandstorm`，也兼容 `partly_cloudy` / `overcast` |
 | `time` | `day` 或 `night` |
 | `autoTime` | `1` 或 `true` 开启自动昼夜 |
 | `dpr` | DPR 档位，支持 `auto` / `2` / `1.5` / `1.25` / `1` / `0.75` / `0.5` |

@@ -1,6 +1,6 @@
 {
 	"contentrating" : "Everyone",
-	"description" : "v1.1.0 · 2026-12-13\n几何风格动态天气壁纸\n\n以简洁的几何轮廓、渐变天空与动态粒子呈现 25 种天气和自然景观。可让桌面随时间切换昼夜，也可固定在喜欢的场景。壁纸完全离线运行，不访问网络，也不会根据当地实时天气自动切换。\n\n新增 13 种动态场景\n· 星空与天体　银河、极光、月亮、日食、行星\n· 天空与光影　日出、日落、太阳雨、彩虹\n· 自然景观　樱花、枫叶、萤火虫、涟漪\n\n银河以五层几何星云勾勒出缓慢转动的星带，点缀闪烁的星群与流星。雨后的彩虹以柔和的七色光谱横跨天空，两端逐渐隐入云层。\n\n场景与显示设置\n· 在“天气”中选择场景，或开启“自动切换天气”，设置随机切换的范围与间隔。\n· 可选择白天或夜晚，按设定的日出、日落时间自动切换，或在天气切换时随机选择昼夜。日出、日落、银河等场景始终保留专属配色。\n· 可调节粒子密度、动画速度、过渡时长和鼠标倾斜效果。帧率可跟随 Wallpaper Engine 全局设置，也可为本壁纸单独指定。\n\n分场景设置说明\n标有“每个天气单独生效”的选项仅影响桌面当前显示的场景。自动切换后，属性面板可能仍显示上一次的数值。如需精确调整某个场景，建议先关闭自动切换并手动选定该场景。\n\n设计灵感来自几何天气（Geometric Weather）与微风天气（Breezy Weather）的动态天气效果。",
+	"description" : "v1.1.0 · 2026-12-13\n几何风格动态天气壁纸\n\n以简洁的几何轮廓、渐变天空与动态粒子呈现 27 种天气和自然景观。可让桌面随时间切换昼夜，也可固定在喜欢的场景。壁纸完全离线运行，不访问网络，也不会根据当地实时天气自动切换。\n\n新增 15 种动态场景\n· 强对流与风沙　龙卷风、沙尘暴\n· 星空与天体　银河、极光、月亮、日食、行星\n· 天空与光影　日出、日落、太阳雨、彩虹\n· 自然景观　樱花、枫叶、萤火虫、涟漪\n\n银河以五层几何星云勾勒出缓慢转动的星带，点缀闪烁的星群与流星。雨后的彩虹以柔和的七色光谱横跨天空，两端逐渐隐入云层。\n\n场景与显示设置\n· 在“天气”中选择场景，或开启“自动切换天气”，设置随机切换的范围与间隔。\n· 可选择白天或夜晚，按设定的日出、日落时间自动切换，或在天气切换时随机选择昼夜。日出、日落、银河等场景始终保留专属配色。\n· 可调节粒子密度、动画速度、过渡时长和鼠标倾斜效果。帧率可跟随 Wallpaper Engine 全局设置，也可为本壁纸单独指定。\n\n分场景设置说明\n标有“每个天气单独生效”的选项仅影响桌面当前显示的场景。自动切换后，属性面板可能仍显示上一次的数值。如需精确调整某个场景，建议先关闭自动切换并手动选定该场景。\n\n设计灵感来自几何天气（Geometric Weather）与微风天气（Breezy Weather）的动态天气效果。",
 	"file" : "index.html",
 	"general" : 
 	{
@@ -8,15 +8,15 @@
 		{
 			"aboutwallpaper" :
 			{
-				"index" : 49,
-				"order" : 149,
+				"index" : 51,
+				"order" : 151,
 				"text" : "ui_about_wallpaper",
 				"type" : "text"
 			},
 			"animate" : 
 			{
-				"index" : 33,
-				"order" : 133,
+				"index" : 35,
+				"order" : 135,
 				"text" : "ui_animate",
 				"type" : "bool",
 				"value" : true
@@ -302,11 +302,29 @@
 				"type" : "bool",
 				"value" : true
 			},
+			"autoweathertornado" :
+			{
+				"condition" : "autoweather.value == true",
+				"index" : 33,
+				"order" : 133,
+				"text" : "ui_auto_weather_tornado",
+				"type" : "bool",
+				"value" : true
+			},
+			"autoweathersandstorm" :
+			{
+				"condition" : "autoweather.value == true",
+				"index" : 34,
+				"order" : 134,
+				"text" : "ui_auto_weather_sandstorm",
+				"type" : "bool",
+				"value" : true
+			},
 			"clouddrift" :
 			{
 				"condition" : "mode.value == \"cloud\" || mode.value == \"cloudy\" || mode.value == \"fog\" || mode.value == \"haze\" || mode.value == \"thunder\"",
-				"index" : 36,
-				"order" : 136,
+				"index" : 38,
+				"order" : 138,
 				"text" : "ui_cloud_drift",
 				"type" : "bool",
 				"value" : true
@@ -314,7 +332,7 @@
 			"clouddriftdirection" : 
 			{
 				"condition" : "clouddrift.value == true && (mode.value == \"cloud\" || mode.value == \"cloudy\" || mode.value == \"fog\" || mode.value == \"haze\" || mode.value == \"thunder\")",
-				"index" : 37,
+				"index" : 39,
 				"options" : 
 				[
 					{
@@ -330,7 +348,7 @@
 						"value" : "random"
 					}
 				],
-				"order" : 137,
+				"order" : 139,
 				"text" : "ui_cloud_drift_direction",
 				"type" : "combo",
 				"value" : "random"
@@ -338,10 +356,10 @@
 			"clouddriftspeed" : 
 			{
 				"condition" : "clouddrift.value == true && (mode.value == \"cloud\" || mode.value == \"cloudy\" || mode.value == \"fog\" || mode.value == \"haze\" || mode.value == \"thunder\")",
-				"index" : 38,
+				"index" : 40,
 				"max" : 10,
 				"min" : 0,
-				"order" : 138,
+				"order" : 140,
 				"step" : 0.1,
 				"text" : "ui_cloud_drift_speed",
 				"type" : "slider",
@@ -349,7 +367,7 @@
 			},
 			"dprlevel" : 
 			{
-				"index" : 45,
+				"index" : 47,
 				"options" : 
 				[
 					{
@@ -381,7 +399,7 @@
 						"value" : "0.5"
 					}
 				],
-				"order" : 145,
+				"order" : 147,
 				"text" : "ui_dpr_level",
 				"type" : "combo",
 				"value" : "auto"
@@ -389,15 +407,15 @@
 			"flash" : 
 			{
 				"condition" : "mode.value == \"thunder\" || mode.value == \"thunderstorm\"",
-				"index" : 39,
-				"order" : 139,
+				"index" : 41,
+				"order" : 141,
 				"text" : "ui_flash",
 				"type" : "bool",
 				"value" : true
 			},
 			"fpslimit" : 
 			{
-				"index" : 44,
+				"index" : 46,
 				"options" : 
 				[
 					{
@@ -429,7 +447,7 @@
 						"value" : 144
 					}
 				],
-				"order" : 144,
+				"order" : 146,
 				"text" : "ui_fps_limit",
 				"type" : "combo",
 				"value" : 0
@@ -538,6 +556,14 @@
 					{
 						"label" : "ui_weather_galaxy",
 						"value" : "galaxy"
+					},
+					{
+						"label" : "ui_weather_tornado",
+						"value" : "tornado"
+					},
+					{
+						"label" : "ui_weather_sandstorm",
+						"value" : "sandstorm"
 					}
 				],
 				"order" : 100,
@@ -547,10 +573,10 @@
 			},
 			"particledensity" : 
 			{
-				"index" : 34,
+				"index" : 36,
 				"max" : 2,
 				"min" : 0,
-				"order" : 134,
+				"order" : 136,
 				"step" : 0.1,
 				"text" : "ui_particle_density",
 				"type" : "slider",
@@ -567,8 +593,8 @@
 			},
 			"resetstorage" : 
 			{
-				"index" : 48,
-				"order" : 148,
+				"index" : 50,
+				"order" : 150,
 				"text" : "ui_reset_storage",
 				"type" : "bool",
 				"value" : false
@@ -582,18 +608,18 @@
 			},
 			"showfps" : 
 			{
-				"index" : 47,
-				"order" : 147,
+				"index" : 49,
+				"order" : 149,
 				"text" : "ui_show_fps",
 				"type" : "bool",
 				"value" : false
 			},
 			"speed" : 
 			{
-				"index" : 35,
+				"index" : 37,
 				"max" : 5,
 				"min" : 0.25,
-				"order" : 135,
+				"order" : 137,
 				"step" : 0.05,
 				"text" : "ui_speed",
 				"type" : "slider",
@@ -602,7 +628,7 @@
 			"sunpos" : 
 			{
 				"condition" : "mode.value == \"clear\" || mode.value == \"sunshower\"",
-				"index" : 40,
+				"index" : 42,
 				"options" : 
 				[
 					{
@@ -618,7 +644,7 @@
 						"value" : "right"
 					}
 				],
-				"order" : 140,
+				"order" : 142,
 				"text" : "ui_sun_pos",
 				"type" : "combo",
 				"value" : "right"
@@ -643,8 +669,8 @@
 			},
 			"tilt" : 
 			{
-				"index" : 41,
-				"order" : 141,
+				"index" : 43,
+				"order" : 143,
 				"text" : "ui_tilt",
 				"type" : "bool",
 				"value" : false
@@ -652,10 +678,10 @@
 			"tiltx" : 
 			{
 				"condition" : "tilt.value == true",
-				"index" : 42,
+				"index" : 44,
 				"max" : 2,
 				"min" : 0,
-				"order" : 142,
+				"order" : 144,
 				"step" : 0.05,
 				"text" : "ui_tilt_x",
 				"type" : "slider",
@@ -664,10 +690,10 @@
 			"tilty" : 
 			{
 				"condition" : "tilt.value == true",
-				"index" : 43,
+				"index" : 45,
 				"max" : 2,
 				"min" : 0,
-				"order" : 143,
+				"order" : 145,
 				"step" : 0.05,
 				"text" : "ui_tilt_y",
 				"type" : "slider",
@@ -695,10 +721,10 @@
 			},
 			"transitionms" : 
 			{
-				"index" : 46,
+				"index" : 48,
 				"max" : 4000,
 				"min" : 0,
-				"order" : 146,
+				"order" : 148,
 				"step" : 50,
 				"text" : "ui_transition_ms",
 				"type" : "slider",
@@ -739,6 +765,8 @@
 				"ui_auto_weather_ripple" : "Auto range - Ripples",
 				"ui_auto_weather_planet" : "Auto range - Planet",
 				"ui_auto_weather_galaxy" : "Auto range - Milky Way",
+				"ui_auto_weather_tornado" : "Auto range - Tornado",
+				"ui_auto_weather_sandstorm" : "Auto range - Sandstorm",
 				"ui_cloud_drift" : "Cloud drift (per weather)",
 				"ui_cloud_drift_direction" : "Cloud drift direction",
 				"ui_cloud_drift_speed" : "Cloud drift speed",
@@ -801,6 +829,8 @@
 				"ui_weather_ripple" : "Ripples",
 				"ui_weather_planet" : "Planet",
 				"ui_weather_galaxy" : "Milky Way",
+				"ui_weather_tornado" : "Tornado",
+				"ui_weather_sandstorm" : "Sandstorm",
 				"ui_sun_left" : "Top-left",
 				"ui_sun_center" : "Top-center",
 				"ui_sun_right" : "Top-right",
@@ -847,6 +877,8 @@
 				"ui_auto_weather_ripple" : "自动范围-涟漪",
 				"ui_auto_weather_planet" : "自动范围-行星",
 				"ui_auto_weather_galaxy" : "自动范围-银河",
+				"ui_auto_weather_tornado" : "自动范围-龙卷风",
+				"ui_auto_weather_sandstorm" : "自动范围-沙尘暴",
 				"ui_cloud_drift" : "云层移动（每个天气单独生效）",
 				"ui_cloud_drift_direction" : "云层移动方向",
 				"ui_cloud_drift_speed" : "云层移动速度",
@@ -909,6 +941,8 @@
 				"ui_weather_ripple" : "涟漪",
 				"ui_weather_planet" : "行星",
 				"ui_weather_galaxy" : "银河",
+				"ui_weather_tornado" : "龙卷风",
+				"ui_weather_sandstorm" : "沙尘暴",
 				"ui_sun_left" : "左上角",
 				"ui_sun_center" : "上方中间",
 				"ui_sun_right" : "右上角",
@@ -955,6 +989,8 @@
 				"ui_auto_weather_ripple" : "自動範圍-漣漪",
 				"ui_auto_weather_planet" : "自動範圍-行星",
 				"ui_auto_weather_galaxy" : "自動範圍-銀河",
+				"ui_auto_weather_tornado" : "自動範圍-龍捲風",
+				"ui_auto_weather_sandstorm" : "自動範圍-沙塵暴",
 				"ui_cloud_drift" : "雲層移動（每個天氣單獨生效）",
 				"ui_cloud_drift_direction" : "雲層移動方向",
 				"ui_cloud_drift_speed" : "雲層移動速度",
@@ -1017,6 +1053,8 @@
 				"ui_weather_ripple" : "漣漪",
 				"ui_weather_planet" : "行星",
 				"ui_weather_galaxy" : "銀河",
+				"ui_weather_tornado" : "龍捲風",
+				"ui_weather_sandstorm" : "沙塵暴",
 				"ui_sun_left" : "左上角",
 				"ui_sun_center" : "上方中間",
 				"ui_sun_right" : "右上角",
@@ -1063,6 +1101,8 @@
 				"ui_auto_weather_ripple" : "自動範囲 - 波紋",
 				"ui_auto_weather_planet" : "自動範囲 - 惑星",
 				"ui_auto_weather_galaxy" : "自動範囲 - 天の川",
+				"ui_auto_weather_tornado" : "自動範囲 - 竜巻",
+				"ui_auto_weather_sandstorm" : "自動範囲 - 砂嵐",
 				"ui_cloud_drift" : "雲の移動（天気ごと）",
 				"ui_cloud_drift_direction" : "雲の移動方向",
 				"ui_cloud_drift_speed" : "雲の移動速度",
@@ -1125,6 +1165,8 @@
 				"ui_weather_ripple" : "波紋",
 				"ui_weather_planet" : "惑星",
 				"ui_weather_galaxy" : "天の川",
+				"ui_weather_tornado" : "竜巻",
+				"ui_weather_sandstorm" : "砂嵐",
 				"ui_sun_left" : "左上",
 				"ui_sun_center" : "上中央",
 				"ui_sun_right" : "右上",
@@ -1171,6 +1213,8 @@
 				"ui_auto_weather_ripple" : "자동 범위-물결",
 				"ui_auto_weather_planet" : "자동 범위-행성",
 				"ui_auto_weather_galaxy" : "자동 범위-은하수",
+				"ui_auto_weather_tornado" : "자동 범위-토네이도",
+				"ui_auto_weather_sandstorm" : "자동 범위-모래폭풍",
 				"ui_cloud_drift" : "구름 이동(날씨별)",
 				"ui_cloud_drift_direction" : "구름 이동 방향",
 				"ui_cloud_drift_speed" : "구름 이동 속도",
@@ -1233,6 +1277,8 @@
 				"ui_weather_ripple" : "물결",
 				"ui_weather_planet" : "행성",
 				"ui_weather_galaxy" : "은하수",
+				"ui_weather_tornado" : "토네이도",
+				"ui_weather_sandstorm" : "모래폭풍",
 				"ui_sun_left" : "왼쪽 위",
 				"ui_sun_center" : "위쪽 중앙",
 				"ui_sun_right" : "오른쪽 위",
@@ -1279,6 +1325,8 @@
 				"ui_auto_weather_ripple" : "Plage auto - Ondes",
 				"ui_auto_weather_planet" : "Plage auto - Planète",
 				"ui_auto_weather_galaxy" : "Plage auto - Voie lactée",
+				"ui_auto_weather_tornado" : "Plage auto - Tornade",
+				"ui_auto_weather_sandstorm" : "Plage auto - Tempête de sable",
 				"ui_cloud_drift" : "Dérive des nuages (par météo)",
 				"ui_cloud_drift_direction" : "Direction de dérive des nuages",
 				"ui_cloud_drift_speed" : "Vitesse de dérive des nuages",
@@ -1341,6 +1389,8 @@
 				"ui_weather_ripple" : "Ondes",
 				"ui_weather_planet" : "Planète",
 				"ui_weather_galaxy" : "Voie lactée",
+				"ui_weather_tornado" : "Tornade",
+				"ui_weather_sandstorm" : "Tempête de sable",
 				"ui_sun_left" : "Haut gauche",
 				"ui_sun_center" : "Haut centre",
 				"ui_sun_right" : "Haut droite",
@@ -1387,6 +1437,8 @@
 				"ui_auto_weather_ripple" : "Auto-Bereich - Wasserringe",
 				"ui_auto_weather_planet" : "Auto-Bereich - Planet",
 				"ui_auto_weather_galaxy" : "Auto-Bereich - Milchstraße",
+				"ui_auto_weather_tornado" : "Auto-Bereich - Tornado",
+				"ui_auto_weather_sandstorm" : "Auto-Bereich - Sandsturm",
 				"ui_cloud_drift" : "Wolkenbewegung (pro Wetter)",
 				"ui_cloud_drift_direction" : "Richtung der Wolkenbewegung",
 				"ui_cloud_drift_speed" : "Geschwindigkeit der Wolkenbewegung",
@@ -1449,6 +1501,8 @@
 				"ui_weather_ripple" : "Wasserringe",
 				"ui_weather_planet" : "Planet",
 				"ui_weather_galaxy" : "Milchstraße",
+				"ui_weather_tornado" : "Tornado",
+				"ui_weather_sandstorm" : "Sandsturm",
 				"ui_sun_left" : "Oben links",
 				"ui_sun_center" : "Oben Mitte",
 				"ui_sun_right" : "Oben rechts",
@@ -1495,6 +1549,8 @@
 				"ui_auto_weather_ripple" : "Rango auto - Ondas",
 				"ui_auto_weather_planet" : "Rango auto - Planeta",
 				"ui_auto_weather_galaxy" : "Rango auto - Vía Láctea",
+				"ui_auto_weather_tornado" : "Rango auto - Tornado",
+				"ui_auto_weather_sandstorm" : "Rango auto - Tormenta de arena",
 				"ui_cloud_drift" : "Desplazamiento de nubes (por clima)",
 				"ui_cloud_drift_direction" : "Dirección del desplazamiento de nubes",
 				"ui_cloud_drift_speed" : "Velocidad del desplazamiento de nubes",
@@ -1557,6 +1613,8 @@
 				"ui_weather_ripple" : "Ondas",
 				"ui_weather_planet" : "Planeta",
 				"ui_weather_galaxy" : "Vía Láctea",
+				"ui_weather_tornado" : "Tornado",
+				"ui_weather_sandstorm" : "Tormenta de arena",
 				"ui_sun_left" : "Arriba izquierda",
 				"ui_sun_center" : "Arriba centro",
 				"ui_sun_right" : "Arriba derecha",
@@ -1603,6 +1661,8 @@
 				"ui_auto_weather_ripple" : "Авто диапазон - Круги на воде",
 				"ui_auto_weather_planet" : "Авто диапазон - Планета",
 				"ui_auto_weather_galaxy" : "Авто диапазон - Млечный Путь",
+				"ui_auto_weather_tornado" : "Авто диапазон - Смерч",
+				"ui_auto_weather_sandstorm" : "Авто диапазон - Песчаная буря",
 				"ui_cloud_drift" : "Движение облаков (по погоде)",
 				"ui_cloud_drift_direction" : "Направление движения облаков",
 				"ui_cloud_drift_speed" : "Скорость движения облаков",
@@ -1665,6 +1725,8 @@
 				"ui_weather_ripple" : "Круги на воде",
 				"ui_weather_planet" : "Планета",
 				"ui_weather_galaxy" : "Млечный Путь",
+				"ui_weather_tornado" : "Смерч",
+				"ui_weather_sandstorm" : "Песчаная буря",
 				"ui_sun_left" : "Сверху слева",
 				"ui_sun_center" : "Сверху по центру",
 				"ui_sun_right" : "Сверху справа",

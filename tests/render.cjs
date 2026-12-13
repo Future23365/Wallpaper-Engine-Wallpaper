@@ -89,8 +89,8 @@ async function run(browser) {
 
   const kinds = await page.evaluate(() => WeatherConfig.constants.WEATHER_KINDS);
   const extra = ["aurora", "sunrise", "sunset", "moon", "sunshower", "rainbow",
-    "eclipse", "sakura", "firefly", "maple", "ripple", "planet", "galaxy"];
-  const varied = new Set(["sakura", "maple", "ripple"]);
+    "eclipse", "sakura", "firefly", "maple", "ripple", "planet", "galaxy", "tornado", "sandstorm"];
+  const varied = new Set(["sakura", "maple", "ripple", "tornado", "sandstorm"]);
   const { properties, localization } = require("../Wallpaper Engine/project.json").general;
   assert.deepEqual(properties.mode.options.map(option => option.value), kinds);
   assert.deepEqual(kinds.slice(12), extra);
@@ -110,6 +110,15 @@ async function run(browser) {
     await count(100);
     const still = await page.evaluate(() => stage.toDataURL());
     assert.notEqual(still, first, kind + " 应有动画");
+    if (kind === "tornado" || kind === "sandstorm") {
+      // 暂停时只调整粒子密度，主体应保留，恢复密度后粒子位置不变。
+      await page.evaluate(() => properties({ particledensity: 0 }));
+      await count(100);
+      assert.notEqual(await page.evaluate(() => stage.toDataURL()), still, kind + " 密度应生效");
+      await page.evaluate(() => properties({ particledensity: 1 }));
+      await count(100);
+      assert.ok(await page.evaluate(data => stage.toDataURL() === data, still), kind + " 应复用粒子");
+    }
     await page.evaluate(() => properties({ timeofday: "night", transitionms: 800 }));
     await count(100);
     if (varied.has(kind)) {
@@ -206,7 +215,7 @@ async function run(browser) {
   });
   assert.deepEqual(rates, [30, 45, 60, 90, 120, 144, 30, 3]);
   assert.deepEqual(errors, []);
-  console.log("通过 4K 限帧、静止休眠、倾斜、自动昼夜、暂停恢复、DPR、25 种天气的昼夜场景、销毁、调试面板、存储和 144 Hz 模拟测试");
+  console.log("通过 4K 限帧、静止休眠、倾斜、自动昼夜、暂停恢复、DPR、27 种天气的昼夜场景、销毁、调试面板、存储和 144 Hz 模拟测试");
 }
 
 (async () => {
